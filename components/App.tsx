@@ -18,10 +18,15 @@ export function App() {
   const [playing, setPlaying] = useState(() =>
     opensGame(window.location.search, load().settings),
   );
+  const [askText, setAskText] = useState(false);
 
+  /** "mi texto" with no text saved opens the game in its saved mode with the paste box open. */
   function start(mode: Mode) {
-    const settings = { ...load().settings, mode };
+    const saved = load().settings;
+    const ask = mode === "custom" && saved.customText === "";
+    const settings = ask ? saved : { ...saved, mode };
     window.history.replaceState(null, "", urlFor(settings));
+    setAskText(ask);
     setPlaying(true);
   }
 
@@ -31,7 +36,7 @@ export function App() {
   }
 
   return playing ? (
-    <Game onHome={home} />
+    <Game onHome={home} askText={askText} />
   ) : (
     <Home resume={lessonToResume()} onStart={start} />
   );

@@ -1,4 +1,4 @@
-import type { Lang } from "./words";
+import { cleanText, type Lang } from "./words";
 import { LESSONS } from "./lessons";
 
 export type Mode = "lessons" | "text" | "custom";
@@ -58,7 +58,8 @@ export function parseSettings(raw: unknown): Settings {
       : textKind === "time"
         ? 30
         : 25;
-  const customText = typeof r.customText === "string" ? r.customText : "";
+  const customText =
+    typeof r.customText === "string" ? cleanText(r.customText) : "";
   return {
     mode:
       r.mode === "text" ||

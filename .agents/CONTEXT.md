@@ -27,7 +27,7 @@ See the stack conventions section in AGENTS.md for stack-specific rules.
 
 ## Known issues
 
-- Desktop only. Accents need the OS "US - International" layout.
+- Desktop only. Accents and ñ need the OS "US - International" layout (dead keys, AltGr + n).
 
 ## Repo facts
 

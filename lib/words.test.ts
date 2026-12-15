@@ -33,5 +33,6 @@ describe("words", () => {
     expect(cleanText("  “Hola”\n\tmundo—¡sí!…  ")).toBe('"Hola" mundo-sí!...');
     expect(cleanText("l’été à Çà 😀 año")).toBe("l'été a Ca año");
     expect(cleanText("😀\n")).toBe("");
+    expect(cleanText("«a» `b` 1−2")).toBe('"a" `b` 1-2');
   });
 });

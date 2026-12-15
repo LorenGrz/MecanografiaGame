@@ -8,18 +8,26 @@ type Props = {
   onStart: (mode: Mode) => void;
 };
 
-/** Arrow keys move between the two choices, like a menu. */
+const STEP: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowUp: -1,
+  ArrowRight: 1,
+  ArrowDown: 1,
+};
+
+/** Arrow keys move between the choices, like a menu (wrapping at the ends). */
 function moveFocus(e: KeyboardEvent<HTMLButtonElement>) {
-  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key))
-    return;
+  const step = STEP[e.key];
+  if (step === undefined) return;
   e.preventDefault();
-  const other = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
-    `button:not([data-mode="${e.currentTarget.dataset.mode ?? ""}"])`,
-  );
-  other?.focus();
+  const buttons = [
+    ...(e.currentTarget.parentElement?.querySelectorAll("button") ?? []),
+  ];
+  const i = buttons.indexOf(e.currentTarget);
+  buttons[(i + step + buttons.length) % buttons.length]?.focus();
 }
 
-/** Start screen: the name and two keycap-like choices. */
+/** Start screen: the name and three keycap-like choices. */
 export function Home({ resume, onStart }: Props) {
   const choices: { mode: Mode; label: string; hint: string | null }[] = [
     {
@@ -28,6 +36,7 @@ export function Home({ resume, onStart }: Props) {
       hint: resume === null ? null : `ejercicio ${resume + 1}`,
     },
     { mode: "text", label: "texto", hint: null },
+    { mode: "custom", label: "mi texto", hint: null },
   ];
   return (
     <main className="fit h-dvh px-8">
@@ -40,7 +49,6 @@ export function Home({ resume, onStart }: Props) {
             <button
               key={c.mode}
               type="button"
-              data-mode={c.mode}
               ref={(el) => {
                 if (i === 0) el?.focus();
               }}

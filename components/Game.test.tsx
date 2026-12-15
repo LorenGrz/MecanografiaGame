@@ -194,13 +194,46 @@ describe("Game", () => {
   });
 
   it("should keep the dialog open when the pasted text has nothing to type", () => {
-    render(<Game onHome={vi.fn()} />);
+    const { container } = render(<Game onHome={vi.fn()} />);
+    const before = target(container);
     fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
     fireEvent.change(screen.getByLabelText("pegá tu texto"), {
       target: { value: "😀" },
     });
     fireEvent.click(screen.getByRole("button", { name: "jugar" }));
     expect(screen.getByRole("alert").textContent).toMatch(/nada/);
+    expect(screen.getByRole("dialog", { name: "mi texto" })).toBeTruthy();
+    expect(target(container)).toBe(before);
+  });
+
+  it("should keep the current mode when the dialog is closed without saving", () => {
+    const { container } = render(<Game onHome={vi.fn()} />);
+    const before = target(container);
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    // The × and Escape both close the <dialog>; jsdom has no form method="dialog".
+    act(() => screen.getByRole<HTMLDialogElement>("dialog").close());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(target(container)).toBe(before);
+    expect(window.location.search).toBe("?e=1");
+  });
+
+  it("should play the pasted text without accents or ñ when they are turned off", () => {
+    store({ mode: "custom", customText: "Mañana más", accents: false });
+    window.history.replaceState(null, "", "/?modo=propio");
+    const { container } = render(<Game onHome={vi.fn()} />);
+    expect(target(container)).toBe("Manana mas");
+  });
+
+  it("should send AltGr chars to the game when the text field lost focus", () => {
+    render(<Game onHome={vi.fn()} />);
+    field().blur();
+    fireEvent.keyDown(document.body, {
+      key: "ñ",
+      code: "KeyN",
+      ctrlKey: true,
+      altKey: true,
+    });
+    expect(document.activeElement).toBe(field());
   });
 
   it("should play a click per key only when the sound is on", () => {

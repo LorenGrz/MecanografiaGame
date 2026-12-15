@@ -22,7 +22,8 @@ URL has `?e=N` / `?modo=texto` (or `?modo=propio` with a saved pasted text) or a
   below the top bar, in `cqw`/`cqh`), so a wrapped bar never causes scroll; keyboard,
   hands, text, results and gaps are all multiples of it, so the game never scrolls.
 - `components/useTypingGame.ts`: all state; `Game.tsx` wires the hidden input and the layout; the rest are presentational
-  (`CustomTextDialog` is the modal where the pasted text is cleaned before it is saved).
+  (`CustomTextDialog` is the modal where the pasted text is cleaned before it is saved; it and
+  `LessonGrid` share `Modal`).
 
 `lib/` must not import React.
 

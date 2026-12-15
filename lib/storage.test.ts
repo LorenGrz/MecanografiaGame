@@ -45,6 +45,7 @@ describe("storage", () => {
       customText: "hola",
       accents: false,
     });
+    expect(parseSettings({ customText: " 😀 a\n b " }).customText).toBe("a b");
     expect(parseSettings({ customText: 3, accents: "no" })).toMatchObject({
       customText: "",
       accents: true,

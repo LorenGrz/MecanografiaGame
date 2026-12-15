@@ -79,7 +79,7 @@ export const stripAccents = (text: string): string =>
 
 const LOOKALIKES: [RegExp, string][] = [
   [/[“”„«»]/g, '"'],
-  [/[‘’‚`]/g, "'"],
+  [/[‘’‚]/g, "'"],
   [/[—–‒−]/g, "-"],
   [/…/g, "..."],
 ];

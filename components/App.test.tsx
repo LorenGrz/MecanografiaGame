@@ -17,7 +17,7 @@ describe("App", () => {
   it("should show the start screen when the link has no parameters", () => {
     render(<App />);
     expect(screen.getByRole("button", { name: "lecciones" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /texto/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "texto" })).toBeTruthy();
     expect(typingField()).toBeNull();
   });
 
@@ -32,7 +32,7 @@ describe("App", () => {
 
   it("should start the chosen mode when a choice is clicked", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /texto/ }));
+    fireEvent.click(screen.getByRole("button", { name: "texto" }));
     expect(typingField()).toBeTruthy();
     expect(window.location.search).toBe("?modo=texto");
   });
@@ -66,8 +66,42 @@ describe("App", () => {
     expect(document.activeElement).toBe(lessons);
     fireEvent.keyDown(lessons, { key: "ArrowRight" });
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: /texto/ }),
+      screen.getByRole("button", { name: "texto" }),
     );
+  });
+
+  it("should wrap to the first choice when moving right from the last one", () => {
+    render(<App />);
+    const mine = screen.getByRole("button", { name: "mi texto" });
+    mine.focus();
+    fireEvent.keyDown(mine, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "lecciones" }),
+    );
+  });
+
+  it("should open the paste box when mi texto is chosen with no text saved", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    expect(typingField()).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "mi texto" })).toBeTruthy();
+    expect(window.location.search).toBe("?e=1");
+  });
+
+  it("should play the saved text when mi texto is chosen and there is one", () => {
+    localStorage.setItem(
+      "mecanografia:v1",
+      JSON.stringify({ settings: { customText: "hola mundo" } }),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(window.location.search).toBe("?modo=propio");
+    expect(
+      [...document.querySelectorAll("[data-i]")]
+        .map((s) => s.textContent)
+        .join(""),
+    ).toBe("hola mundo");
   });
 
   it("should return to the start screen when the name is clicked in the game", () => {

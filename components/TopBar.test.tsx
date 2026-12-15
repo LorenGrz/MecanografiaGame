@@ -63,7 +63,7 @@ describe("TopBar", () => {
     ).toBe("true");
   });
 
-  it("should offer the accents toggle only for Spanish and pasted text", () => {
+  it("should offer the accents toggle when the text is Spanish or pasted", () => {
     const onChange = vi.fn();
     const bar = (settings: Settings) => (
       <TopBar
@@ -84,6 +84,21 @@ describe("TopBar", () => {
     rerender(bar({ ...DEFAULT_SETTINGS, mode: "custom", customText: "hola" }));
     expect(screen.getByRole("button", { name: "acentos y ñ" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "tiempo" })).toBeNull();
+  });
+
+  it("should open the paste box when cambiar texto is clicked", () => {
+    const onOpenText = vi.fn();
+    render(
+      <TopBar
+        settings={{ ...DEFAULT_SETTINGS, mode: "custom", customText: "hola" }}
+        onChange={vi.fn()}
+        onOpenLessons={vi.fn()}
+        onOpenText={onOpenText}
+        onHome={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "cambiar texto" }));
+    expect(onOpenText).toHaveBeenCalled();
   });
 
   it("should ask for a text when the custom mode has none yet", () => {
