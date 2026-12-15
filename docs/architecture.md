@@ -38,7 +38,8 @@ includes `accents` (Spanish keeps á/ü/ñ) and `customText` (the cleaned pasted
   read the produced text (so dead keys arrive as `á`), `typeChar` appends it; Backspace is handled in
   `keydown`. The keyboard highlights `Backspace` while there is a mistake, else the chord for the next char.
 - **Finish**: lessons end when typed === target and save best ppm; timed text ends from the interval
-  in `useTypingGame`. Enter goes to the next lesson, Tab regenerates.
+  in `useTypingGame`. Enter goes to the next lesson, Tab regenerates. While typing, Enter types the space
+  that ends a line (`endsLine` in `TypingText` reads the layout; each space closes the word before it).
 
 ## External services
 
