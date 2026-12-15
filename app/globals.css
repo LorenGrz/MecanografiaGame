@@ -31,6 +31,27 @@ body {
   border-radius: 6px;
 }
 
+/* One unit sizes the keyboard, hands, text and gaps: the smaller of what the width and the
+   height of the free area allow (a size container, so a top bar of any height is accounted for).
+   The game is about 17u wide and 11.6u tall, so it always fits without scrolling. */
+.fit {
+  container-type: size;
+}
+.stage {
+  --u: clamp(24px, min(calc(100cqw / 17), calc(100cqh / 11.6)), 64px);
+}
+
+/* One entrance: the screen fades and rises in when it appears. */
+.enter {
+  animation: enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 /* Keycap: depth comes from the bottom edge; pressing removes it. */
 .keycap {
   height: var(--u);
@@ -53,6 +74,11 @@ body {
   box-shadow: 0 0 calc(var(--u) * 0.45)
     color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
+button.keycap:hover,
+button.keycap:focus-visible {
+  background: color-mix(in srgb, var(--color-key) 90%, white);
+}
+button.keycap:active,
 .keycap[data-down] {
   transform: translateY(calc(var(--u) * 0.06));
   border-bottom-width: calc(var(--u) * 0.01);
@@ -86,7 +112,8 @@ body {
     transition: none;
   }
   .caret,
-  .wordmark-caret {
+  .wordmark-caret,
+  .enter {
     animation: none;
   }
 }

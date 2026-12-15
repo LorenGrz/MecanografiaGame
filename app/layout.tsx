@@ -15,7 +15,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${robotoMono.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <p className="pointer-events-none fixed right-4 bottom-3 text-[11px] text-sub">
+          by LorenGrz
+        </p>
+      </body>
     </html>
   );
 }

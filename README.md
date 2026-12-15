@@ -9,6 +9,10 @@ https://lorengrz.github.io/MecanografiaGame/
   word count (10/25/50), with optional punctuation. Spanish uses accents and ñ via dead keys.
 - A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
   and the hands show which finger to use. Results: ppm, accuracy, errors, time.
+- A clean link opens a start screen (lecciones / texto, showing the lesson to continue); `?e=N` and
+  `?modo=texto` go straight to the game, and the name at the top goes back to the start screen.
+- Everything scales from one size unit (the smaller of what the width and height allow), so the
+  keyboard and hands always fit, half-screen windows included.
 - `enter` next, `tab` repeat/restart, `ctrl+backspace` deletes a word, `esc` moves to the options.
 
 ## Stack

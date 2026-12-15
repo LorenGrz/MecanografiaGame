@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Wordmark } from "./Wordmark";
 import type { Lang } from "@/lib/words";
 import {
   AMOUNTS,
@@ -11,6 +12,7 @@ type Props = {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   onOpenLessons: () => void;
+  onHome: () => void;
 };
 
 function Option({
@@ -51,13 +53,19 @@ const KINDS: [TextKind, string][] = [
   ["words", "palabras"],
 ];
 
-export function TopBar({ settings, onChange, onOpenLessons }: Props) {
+export function TopBar({ settings, onChange, onOpenLessons, onHome }: Props) {
   const s = settings;
   return (
     <header className="flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[13px]">
-      <h1 className="text-lg font-bold tracking-tight text-ink">
-        mecanografía
-        <span className="wordmark-caret ml-0.5 inline-block h-[1.1em] w-[3px] translate-y-[3px] rounded-full bg-accent" />
+      <h1>
+        <button
+          type="button"
+          onClick={onHome}
+          aria-label="mecanografía, volver al inicio"
+          className="text-lg font-bold tracking-tight text-ink"
+        >
+          <Wordmark />
+        </button>
       </h1>
 
       <nav

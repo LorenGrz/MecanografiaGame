@@ -2,8 +2,9 @@
 
 ## Overview
 
-A single static page. `app/page.tsx` renders `components/GameLoader.tsx`, which loads the game
-client-only. All logic runs in the browser; there is no backend.
+A single static page. `app/page.tsx` renders `components/AppLoader.tsx`, which loads
+`components/App.tsx` client-only. `App` shows `Home` (start screen) on a clean link and `Game` when the
+URL has `?e=N` / `?modo=texto` or a choice is made. All logic runs in the browser; there is no backend.
 
 ## Modules / boundaries
 
@@ -13,6 +14,10 @@ client-only. All logic runs in the browser; there is no backend.
 - `lib/keymap.ts`: US ANSI rows, finger per key, `chordsFor(char)` (shift on the opposite hand, US-Intl dead keys).
 - `lib/storage.ts`: settings and best ppm in localStorage (validated on read), URL `?e=N` / `?modo=texto`.
 - `lib/sound.ts`: synthesized key click (WebAudio).
+- `components/App.tsx`: start screen vs game; `Home.tsx` is the start screen.
+- Sizing: `.stage` in `app/globals.css` defines `--u` from its parent `.fit` size container (the area
+  below the top bar, in `cqw`/`cqh`), so a wrapped bar never causes scroll; keyboard,
+  hands, text, results and gaps are all multiples of it, so the game never scrolls.
 - `components/useTypingGame.ts`: all state; `Game.tsx` wires the hidden input and the layout; the rest are presentational.
 
 `lib/` must not import React.

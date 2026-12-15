@@ -39,7 +39,7 @@ describe("Game", () => {
     localStorage.setItem("mecanografia:v1", JSON.stringify({ settings }));
 
   it("should mark a wrong key red and ask for backspace when the user mistypes", () => {
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     const text = target(container);
     const wrongChar = text[0] === "f" ? "j" : "f";
 
@@ -57,7 +57,7 @@ describe("Game", () => {
   });
 
   it("should show the result and save the lesson when the text is typed correctly", () => {
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     type(target(container));
 
     expect(screen.getByText("ppm")).toBeTruthy();
@@ -69,7 +69,7 @@ describe("Game", () => {
   });
 
   it("should clear the typed text when Tab restarts the lesson", () => {
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     type(target(container).slice(0, 3));
     expect(container.querySelectorAll(".text-ink[data-i]").length).toBe(3);
 
@@ -78,7 +78,7 @@ describe("Game", () => {
   });
 
   it("should delete back to the last space when ctrl+backspace is pressed", () => {
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     const text = target(container);
     const space = text.indexOf(" ");
     type(text.slice(0, space + 2));
@@ -102,7 +102,7 @@ describe("Game", () => {
       }),
     );
     window.history.replaceState(null, "", "/");
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     type(target(container).slice(0, 5));
     expect(screen.queryByText("ppm")).toBeNull();
 
@@ -114,7 +114,7 @@ describe("Game", () => {
   });
 
   it("should save the mode, language and sound when the options change", () => {
-    render(<Game />);
+    render(<Game onHome={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "texto" }));
     fireEvent.click(screen.getByRole("button", { name: "en" }));
     fireEvent.click(screen.getByRole("button", { name: "silenciar" }));
@@ -127,7 +127,7 @@ describe("Game", () => {
   });
 
   it("should open the chosen lesson when it is picked in the grid", () => {
-    render(<Game />);
+    render(<Game onHome={vi.fn()} />);
     fireEvent.click(
       screen.getByRole("button", { name: "ejercicio 1, elegir otro" }),
     );
@@ -140,7 +140,7 @@ describe("Game", () => {
   });
 
   it("should move focus to the options when Escape is pressed in the text", () => {
-    render(<Game />);
+    render(<Game onHome={vi.fn()} />);
     field().focus();
     fireEvent.keyDown(field(), { key: "Escape", code: "Escape" });
     expect(document.activeElement).toBe(
@@ -155,7 +155,7 @@ describe("Game", () => {
     );
     store({ mode: "text", lang: "es" });
     window.history.replaceState(null, "", "/");
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     expect(target(container).startsWith("más")).toBe(true);
 
     type("m");
@@ -169,14 +169,14 @@ describe("Game", () => {
   });
 
   it("should play a click per key only when the sound is on", () => {
-    const { container, unmount } = render(<Game />);
+    const { container, unmount } = render(<Game onHome={vi.fn()} />);
     type(target(container).slice(0, 2));
     expect(playClick).toHaveBeenCalledTimes(2);
     unmount();
 
     vi.mocked(playClick).mockClear();
     store({ sound: false });
-    const muted = render(<Game />);
+    const muted = render(<Game onHome={vi.fn()} />);
     type(target(muted.container).slice(0, 2));
     expect(playClick).not.toHaveBeenCalled();
   });
@@ -184,7 +184,7 @@ describe("Game", () => {
   it("should save the text kind, amount and punctuation when they change", () => {
     store({ mode: "text" });
     window.history.replaceState(null, "", "/");
-    render(<Game />);
+    render(<Game onHome={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "tiempo" }));
     fireEvent.click(screen.getByRole("button", { name: "60" }));
     fireEvent.click(screen.getByRole("button", { name: "puntuación" }));
@@ -196,7 +196,7 @@ describe("Game", () => {
   });
 
   it("should leave Space to a focused button and send letters to the text", () => {
-    render(<Game />);
+    render(<Game onHome={vi.fn()} />);
     const sound = screen.getByRole("button", { name: "silenciar" });
     sound.focus();
     fireEvent.keyDown(sound, { key: " ", code: "Space" });
@@ -207,7 +207,7 @@ describe("Game", () => {
   });
 
   it("should erase with the first Backspace when the focus was on a button", () => {
-    const { container } = render(<Game />);
+    const { container } = render(<Game onHome={vi.fn()} />);
     const text = target(container);
     type(text[0] === "f" ? "j" : "f");
     const sound = screen.getByRole("button", { name: "silenciar" });

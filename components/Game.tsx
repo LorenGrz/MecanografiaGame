@@ -14,7 +14,7 @@ type KeyLike = Pick<
   "key" | "code" | "ctrlKey" | "altKey" | "preventDefault"
 >;
 
-export function Game() {
+export function Game({ onHome }: { onHome: () => void }) {
   const game = useTypingGame();
   const field = useRef<HTMLInputElement>(null);
   const [blurred, setBlurred] = useState(false);
@@ -60,7 +60,7 @@ export function Game() {
   function handleKey(e: KeyLike) {
     if (e.key === "Escape") {
       // Keyboard way out of the text field, to the options.
-      document.querySelector<HTMLButtonElement>("header button")?.focus();
+      document.querySelector<HTMLButtonElement>("header nav button")?.focus();
       return;
     }
     if (e.key === "Tab") {
@@ -83,7 +83,7 @@ export function Game() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-[1100px] flex-col items-center gap-6 px-8 py-6">
+    <main className="enter mx-auto flex h-dvh w-full max-w-[1200px] flex-col items-center gap-4 px-8 py-6">
       <TopBar
         settings={game.settings}
         onChange={(patch) => {
@@ -91,6 +91,7 @@ export function Game() {
           field.current?.focus();
         }}
         onOpenLessons={() => setPicking(true)}
+        onHome={onHome}
       />
 
       <input
@@ -101,7 +102,7 @@ export function Game() {
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
-        className="pointer-events-none absolute size-0 opacity-0"
+        className="pointer-events-none absolute size-0 border-0 p-0 opacity-0"
         onKeyDown={(e) => handleKey(e)}
         onKeyUp={game.keyUp}
         onInput={(e) => {
@@ -116,52 +117,60 @@ export function Game() {
         }}
       />
 
-      <section className="flex w-full max-w-[900px] flex-1 flex-col justify-center gap-3">
-        {game.result ? (
-          <Results
-            stats={game.result}
-            best={game.bestBefore}
-            onNext={() => {
-              game.next();
-              field.current?.focus();
-            }}
-            onRepeat={() => {
-              game.restart();
-              field.current?.focus();
-            }}
-          />
-        ) : (
-          <>
-            <div className="flex h-8 items-end text-2xl text-accent">
-              {game.secondsLeft !== null &&
-                game.session.startedAt !== null &&
-                game.secondsLeft}
-            </div>
-            <label
-              htmlFor="typing"
-              className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
-                blurred ? "opacity-40 blur-[3px]" : ""
-              }`}
-            >
-              <TypingText
-                target={game.session.target}
-                typed={game.session.typed}
-                typing={game.session.startedAt !== null}
+      <div className="fit min-h-0 w-full flex-1">
+        <div className="stage flex h-full flex-col items-center gap-[calc(var(--u)*0.4)]">
+          <section className="flex w-full max-w-[calc(var(--u)*16.7)] flex-1 flex-col justify-center gap-[calc(var(--u)*0.2)]">
+            {game.result ? (
+              <Results
+                stats={game.result}
+                best={game.bestBefore}
+                onNext={() => {
+                  game.next();
+                  field.current?.focus();
+                }}
+                onRepeat={() => {
+                  game.restart();
+                  field.current?.focus();
+                }}
               />
-            </label>
-            <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
-              <div
-                className="h-full bg-accent transition-[width] duration-150 ease-out"
-                style={{ width: `${game.progress * 100}%` }}
-              />
-            </div>
-          </>
-        )}
-      </section>
+            ) : (
+              <>
+                <div className="flex h-[calc(var(--u)*0.5)] items-end text-[calc(var(--u)*0.4)] leading-none text-accent">
+                  {game.secondsLeft !== null &&
+                    game.session.startedAt !== null &&
+                    game.secondsLeft}
+                </div>
+                <label
+                  htmlFor="typing"
+                  className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
+                    blurred ? "opacity-40 blur-[3px]" : ""
+                  }`}
+                >
+                  <TypingText
+                    target={game.session.target}
+                    typed={game.session.typed}
+                    typing={game.session.startedAt !== null}
+                  />
+                </label>
+                <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
+                  <div
+                    className="h-full bg-accent transition-[width] duration-150 ease-out"
+                    style={{ width: `${game.progress * 100}%` }}
+                  />
+                </div>
+              </>
+            )}
+          </section>
 
-      <div className="flex flex-col items-center gap-6 pb-4">
-        <Keyboard next={game.nextKeys} down={game.down} wrong={game.wrong} />
-        <Hands active={game.fingers} />
+          <div className="flex flex-col items-center gap-[calc(var(--u)*0.35)]">
+            <Keyboard
+              next={game.nextKeys}
+              down={game.down}
+              wrong={game.wrong}
+            />
+            <Hands active={game.fingers} />
+          </div>
+        </div>
       </div>
 
       {picking && (

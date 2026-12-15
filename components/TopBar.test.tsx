@@ -13,6 +13,7 @@ describe("TopBar", () => {
         settings={DEFAULT_SETTINGS}
         onChange={vi.fn()}
         onOpenLessons={vi.fn()}
+        onHome={vi.fn()}
       />,
     );
     expect(
@@ -28,6 +29,7 @@ describe("TopBar", () => {
         settings={{ ...DEFAULT_SETTINGS, mode: "text" }}
         onChange={onChange}
         onOpenLessons={vi.fn()}
+        onHome={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "tiempo" }));
@@ -47,6 +49,7 @@ describe("TopBar", () => {
         }}
         onChange={vi.fn()}
         onOpenLessons={vi.fn()}
+        onHome={vi.fn()}
       />,
     );
     for (const n of ["15", "30", "60"])
