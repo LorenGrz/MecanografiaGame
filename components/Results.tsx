@@ -38,7 +38,9 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
             { term: "tiempo", value: `${stats.seconds}s`, bad: false },
           ].map(({ term, value, bad }) => (
             <div key={term} className="flex flex-col gap-1">
-              <dt className="text-[13px] text-sub">{term}</dt>
+              <dt className="text-[max(12px,calc(var(--u)*0.22))] text-sub">
+                {term}
+              </dt>
               <dd
                 className={`text-[calc(var(--u)*0.38)] ${bad ? "text-error" : ""}`}
               >
@@ -48,7 +50,7 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
           ))}
         </dl>
       </div>
-      <div className="flex items-center gap-6 text-[13px] text-sub">
+      <div className="flex items-center gap-6 text-[max(12px,calc(var(--u)*0.22))] text-sub">
         {best !== undefined && (
           <p>{record ? "nuevo récord" : `récord ${best} ppm`}</p>
         )}

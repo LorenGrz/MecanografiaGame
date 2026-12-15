@@ -34,11 +34,18 @@ body {
 /* One unit sizes the keyboard, hands, text and gaps: the smaller of what the width and the
    height allow, so the whole game always fits on screen without scrolling. */
 .stage {
+  --chrome: 90px; /* page padding + a one-row top bar */
   --u: clamp(
     24px,
-    min(calc((100vw - 64px) / 17), calc((100dvh - 90px) / 12)),
+    min(calc((100vw - 64px) / 17), calc((100dvh - var(--chrome)) / 12)),
     64px
   );
+}
+/* Below this width the text-mode options wrap to a second row. */
+@media (max-width: 900px) {
+  .stage {
+    --chrome: 136px;
+  }
 }
 
 /* One entrance: the screen fades and rises in when it appears. */

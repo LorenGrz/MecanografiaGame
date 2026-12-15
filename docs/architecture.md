@@ -2,7 +2,7 @@
 
 ## Overview
 
-A single static page. `app/page.tsx` renders `components/GameLoader.tsx`, which loads
+A single static page. `app/page.tsx` renders `components/AppLoader.tsx`, which loads
 `components/App.tsx` client-only. `App` shows `Home` (start screen) on a clean link and `Game` when the
 URL has `?e=N` / `?modo=texto` or a choice is made. All logic runs in the browser; there is no backend.
 

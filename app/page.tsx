@@ -1,5 +1,5 @@
-import { GameLoader } from "@/components/GameLoader";
+import { AppLoader } from "@/components/AppLoader";
 
 export default function Home() {
-  return <GameLoader />;
+  return <AppLoader />;
 }

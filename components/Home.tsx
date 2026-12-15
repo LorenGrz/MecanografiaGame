@@ -27,7 +27,7 @@ export function Home({ resume, onStart }: Props) {
       label: "lecciones",
       hint: resume === null ? null : `ejercicio ${resume + 1}`,
     },
-    { mode: "text", label: "texto", hint: "es / en" },
+    { mode: "text", label: "texto", hint: null },
   ];
   return (
     <main className="stage flex min-h-dvh flex-col items-center justify-center gap-[calc(var(--u)*1.2)] px-8">
@@ -52,7 +52,9 @@ export function Home({ resume, onStart }: Props) {
               {c.label}
             </span>
             {c.hint && (
-              <span className="text-[13px] text-ink/60">{c.hint}</span>
+              <span className="text-[max(12px,calc(var(--u)*0.24))] text-ink/60">
+                {c.hint}
+              </span>
             )}
           </button>
         ))}

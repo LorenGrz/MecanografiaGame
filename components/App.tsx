@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { load, type Mode, urlFor } from "@/lib/storage";
+import { load, type Mode, opensGame, urlFor } from "@/lib/storage";
 import { Game } from "./Game";
 import { Home } from "./Home";
 
@@ -15,8 +15,9 @@ function lessonToResume(): number | null {
 
 /** A clean link opens the start screen; links with ?e=N or ?modo=texto go straight to the game. */
 export function App() {
-  const [playing, setPlaying] = useState(() => window.location.search !== "");
-  const [resume, setResume] = useState(lessonToResume);
+  const [playing, setPlaying] = useState(() =>
+    opensGame(window.location.search),
+  );
 
   function start(mode: Mode) {
     const settings = { ...load().settings, mode };
@@ -25,7 +26,6 @@ export function App() {
   }
 
   function home() {
-    setResume(lessonToResume());
     window.history.replaceState(null, "", window.location.pathname);
     setPlaying(false);
   }
@@ -33,6 +33,6 @@ export function App() {
   return playing ? (
     <Game onHome={home} />
   ) : (
-    <Home resume={resume} onStart={start} />
+    <Home resume={lessonToResume()} onStart={start} />
   );
 }

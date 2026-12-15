@@ -112,7 +112,7 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 ## Stack conventions
 
 - Pure logic lives in `lib/` (no React, fully unit-tested); UI in `components/`; `app/` only wires the page.
-- The game is client-only (`components/GameLoader.tsx` uses `dynamic(..., { ssr: false })`): it reads `localStorage`, the URL and random text on first render.
+- The game is client-only (`components/AppLoader.tsx` uses `dynamic(..., { ssr: false })`): it reads `localStorage`, the URL and random text on first render.
 - `useEffect` only for outside systems (window keydown focus, the timer interval); layout reads in `TypingText` use `useLayoutEffect` and write styles to refs, never state.
 - localStorage is an untrusted boundary: `lib/storage.ts` `parseSettings` narrows it.
 

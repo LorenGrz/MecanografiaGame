@@ -103,5 +103,9 @@ export function applyUrl(settings: Settings, search: string): Settings {
     : settings;
 }
 
+/** True when the URL asks for a lesson or the text mode (other params, like tracking ones, don't). */
+export const opensGame = (search: string): boolean =>
+  applyUrl(DEFAULT_SETTINGS, search) !== DEFAULT_SETTINGS;
+
 export const urlFor = (s: Settings): string =>
   s.mode === "text" ? "?modo=texto" : `?e=${s.lesson + 1}`;
