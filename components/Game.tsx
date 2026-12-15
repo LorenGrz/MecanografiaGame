@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Hands } from "./Hands";
 import { Keyboard } from "./Keyboard";
+import { CustomTextDialog } from "./CustomTextDialog";
 import { LessonGrid } from "./LessonGrid";
 import { Results } from "./Results";
 import { TopBar } from "./TopBar";
@@ -14,11 +15,18 @@ type KeyLike = Pick<
   "key" | "code" | "ctrlKey" | "altKey" | "preventDefault"
 >;
 
-export function Game({ onHome }: { onHome: () => void }) {
+type Props = {
+  onHome: () => void;
+  /** Opens the box to paste a text right away (the start screen's "mi texto" with none saved). */
+  askText?: boolean;
+};
+
+export function Game({ onHome, askText = false }: Props) {
   const game = useTypingGame();
   const field = useRef<HTMLInputElement>(null);
   const [blurred, setBlurred] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [writing, setWriting] = useState(askText);
 
   // Latest key handler for the window listener below, which subscribes once.
   const handleKeyRef = useRef<(e: KeyLike) => void>(() => undefined);
@@ -27,14 +35,14 @@ export function Game({ onHome }: { onHome: () => void }) {
   });
 
   // Typing anywhere goes to the game (like Monkeytype). Tab, Enter and Space keep working on buttons,
-  // and nothing is stolen while the lesson grid is open.
+  // and nothing is stolen while a dialog is open. AltGr (Ctrl+Alt on Windows) types ñ, so it passes.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const altGr = e.ctrlKey && e.altKey && e.key.length === 1;
       if (
         document.querySelector("dialog[open]") ||
-        e.ctrlKey ||
         e.metaKey ||
-        e.altKey
+        ((e.ctrlKey || e.altKey) && !altGr)
       )
         return;
       const typing =
@@ -50,6 +58,12 @@ export function Game({ onHome }: { onHome: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  function closeDialogs() {
+    setPicking(false);
+    setWriting(false);
+    field.current?.focus();
+  }
 
   function flush(el: HTMLInputElement) {
     const text = el.value;
@@ -91,6 +105,7 @@ export function Game({ onHome }: { onHome: () => void }) {
           field.current?.focus();
         }}
         onOpenLessons={() => setPicking(true)}
+        onOpenText={() => setWriting(true)}
         onHome={onHome}
       />
 
@@ -173,19 +188,26 @@ export function Game({ onHome }: { onHome: () => void }) {
         </div>
       </div>
 
+      {writing && (
+        <CustomTextDialog
+          text={game.settings.customText}
+          onSave={(customText) => {
+            game.update({ mode: "custom", customText });
+            closeDialogs();
+          }}
+          onClose={closeDialogs}
+        />
+      )}
+
       {picking && (
         <LessonGrid
           current={game.settings.lesson}
           best={game.best}
           onPick={(lesson) => {
             game.update({ mode: "lessons", lesson });
-            setPicking(false);
-            field.current?.focus();
+            closeDialogs();
           }}
-          onClose={() => {
-            setPicking(false);
-            field.current?.focus();
-          }}
+          onClose={closeDialogs}
         />
       )}
     </main>

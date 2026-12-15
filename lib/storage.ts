@@ -1,7 +1,7 @@
-import type { Lang } from "./words";
+import { cleanText, type Lang } from "./words";
 import { LESSONS } from "./lessons";
 
-export type Mode = "lessons" | "text";
+export type Mode = "lessons" | "text" | "custom";
 export type TextKind = "time" | "words";
 
 export type Settings = {
@@ -11,6 +11,10 @@ export type Settings = {
   textKind: TextKind;
   amount: number;
   punctuation: boolean;
+  /** Spanish text keeps á, ü and ñ; off turns them into a, u and n. */
+  accents: boolean;
+  /** The player's own pasted text, already cleaned; the custom mode needs it. */
+  customText: string;
   sound: boolean;
 };
 
@@ -29,10 +33,16 @@ export const DEFAULT_SETTINGS: Settings = {
   textKind: "words",
   amount: 25,
   punctuation: false,
+  accents: true,
+  customText: "",
   sound: true,
 };
 
 const KEY = "mecanografia:v1";
+
+/** The custom mode can only be played with a pasted text saved. */
+export const hasCustomText = (s: Pick<Settings, "customText">): boolean =>
+  s.customText !== "";
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null;
@@ -52,14 +62,23 @@ export function parseSettings(raw: unknown): Settings {
       : textKind === "time"
         ? 30
         : 25;
+  const customText =
+    typeof r.customText === "string" ? cleanText(r.customText) : "";
   return {
-    mode: r.mode === "text" || r.mode === "lessons" ? r.mode : d.mode,
+    mode:
+      r.mode === "text" ||
+      r.mode === "lessons" ||
+      (r.mode === "custom" && hasCustomText({ customText }))
+        ? r.mode
+        : d.mode,
     lesson: isLesson(r.lesson) ? r.lesson : d.lesson,
     lang: r.lang === "en" || r.lang === "es" ? r.lang : d.lang,
     textKind,
     amount,
     punctuation:
       typeof r.punctuation === "boolean" ? r.punctuation : d.punctuation,
+    accents: typeof r.accents === "boolean" ? r.accents : d.accents,
+    customText,
     sound: typeof r.sound === "boolean" ? r.sound : d.sound,
   };
 }
@@ -93,19 +112,28 @@ export function save(settings: Settings, best: Best): void {
   }
 }
 
-/** `?e=23` opens lesson 23; `?modo=texto` opens the text mode. */
+/** `?e=23` opens lesson 23; `?modo=texto` the text mode; `?modo=propio` the pasted text, if there is one. */
 export function applyUrl(settings: Settings, search: string): Settings {
   const params = new URLSearchParams(search);
-  if (params.get("modo") === "texto") return { ...settings, mode: "text" };
+  const modo = params.get("modo");
+  if (modo === "texto") return { ...settings, mode: "text" };
+  if (modo === "propio")
+    return hasCustomText(settings) ? { ...settings, mode: "custom" } : settings;
   const e = Number(params.get("e"));
   return isLesson(e - 1)
     ? { ...settings, mode: "lessons", lesson: e - 1 }
     : settings;
 }
 
-/** True when the URL asks for a lesson or the text mode (other params, like tracking ones, don't). */
-export const opensGame = (search: string): boolean =>
-  applyUrl(DEFAULT_SETTINGS, search) !== DEFAULT_SETTINGS;
+/** True when the URL asks for a lesson, the text mode or a saved pasted text (other params, like tracking ones, don't). */
+export const opensGame = (
+  search: string,
+  settings: Settings = DEFAULT_SETTINGS,
+): boolean => applyUrl(settings, search) !== settings;
 
 export const urlFor = (s: Settings): string =>
-  s.mode === "text" ? "?modo=texto" : `?e=${s.lesson + 1}`;
+  s.mode === "text"
+    ? "?modo=texto"
+    : s.mode === "custom"
+      ? "?modo=propio"
+      : `?e=${s.lesson + 1}`;

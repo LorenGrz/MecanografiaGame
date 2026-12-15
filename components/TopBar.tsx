@@ -3,6 +3,7 @@ import { Wordmark } from "./Wordmark";
 import type { Lang } from "@/lib/words";
 import {
   AMOUNTS,
+  hasCustomText,
   type Mode,
   type Settings,
   type TextKind,
@@ -12,6 +13,7 @@ type Props = {
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
   onOpenLessons: () => void;
+  onOpenText: () => void;
   onHome: () => void;
 };
 
@@ -46,6 +48,7 @@ const Group = ({ children }: { children: ReactNode }) => (
 const MODES: [Mode, string][] = [
   ["lessons", "lecciones"],
   ["text", "texto"],
+  ["custom", "mi texto"],
 ];
 const LANGS: Lang[] = ["es", "en"];
 const KINDS: [TextKind, string][] = [
@@ -53,8 +56,23 @@ const KINDS: [TextKind, string][] = [
   ["words", "palabras"],
 ];
 
-export function TopBar({ settings, onChange, onOpenLessons, onHome }: Props) {
+export function TopBar({
+  settings,
+  onChange,
+  onOpenLessons,
+  onOpenText,
+  onHome,
+}: Props) {
   const s = settings;
+  const accents = (
+    <Option
+      on={s.accents}
+      onClick={() => onChange({ accents: !s.accents })}
+      label="acentos y ñ"
+    >
+      áñ
+    </Option>
+  );
   return (
     <header className="flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[13px]">
       <h1>
@@ -77,7 +95,11 @@ export function TopBar({ settings, onChange, onOpenLessons, onHome }: Props) {
             <Option
               key={m}
               on={s.mode === m}
-              onClick={() => onChange({ mode: m })}
+              onClick={() =>
+                m === "custom" && !hasCustomText(s)
+                  ? onOpenText()
+                  : onChange({ mode: m })
+              }
             >
               {name}
             </Option>
@@ -111,6 +133,17 @@ export function TopBar({ settings, onChange, onOpenLessons, onHome }: Props) {
             </svg>
             {s.lesson + 1}
           </button>
+        ) : s.mode === "custom" ? (
+          <>
+            <button
+              type="button"
+              onClick={onOpenText}
+              className="rounded-md bg-key px-2.5 py-1 text-ink hover:bg-key-edge"
+            >
+              cambiar texto
+            </button>
+            {accents}
+          </>
         ) : (
           <>
             <Group>
@@ -155,6 +188,7 @@ export function TopBar({ settings, onChange, onOpenLessons, onHome }: Props) {
             >
               A.,
             </Option>
+            {s.lang === "es" && accents}
           </>
         )}
 

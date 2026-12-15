@@ -168,6 +168,75 @@ describe("Game", () => {
     );
   });
 
+  it("should show Spanish text without accents or ñ when they are turned off", () => {
+    const words = WORDS.es;
+    vi.spyOn(Math, "random").mockReturnValue(
+      (words.indexOf("año") + 0.5) / words.length,
+    );
+    store({ mode: "text", lang: "es", accents: false });
+    window.history.replaceState(null, "", "/");
+    const { container } = render(<Game onHome={vi.fn()} />);
+    expect(target(container).startsWith("ano")).toBe(true);
+  });
+
+  it("should play the pasted text, cleaned, when the player saves one", () => {
+    const { container } = render(<Game onHome={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("pegá tu texto"));
+    fireEvent.change(screen.getByLabelText("pegá tu texto"), {
+      target: { value: "“Mañana”\n  llueve" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "jugar" }));
+    expect(target(container)).toBe('"Mañana" llueve');
+    expect(window.location.search).toBe("?modo=propio");
+
+    type('"Ma');
+    expect(container.querySelector("[data-next]")?.textContent).toBe("n");
+  });
+
+  it("should keep the dialog open when the pasted text has nothing to type", () => {
+    const { container } = render(<Game onHome={vi.fn()} />);
+    const before = target(container);
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    fireEvent.change(screen.getByLabelText("pegá tu texto"), {
+      target: { value: "😀" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "jugar" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/nada/);
+    expect(screen.getByRole("dialog", { name: "mi texto" })).toBeTruthy();
+    expect(target(container)).toBe(before);
+  });
+
+  it("should keep the current mode when the dialog is closed without saving", () => {
+    const { container } = render(<Game onHome={vi.fn()} />);
+    const before = target(container);
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    // The × and Escape both close the <dialog>; jsdom has no form method="dialog".
+    act(() => screen.getByRole<HTMLDialogElement>("dialog").close());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(target(container)).toBe(before);
+    expect(window.location.search).toBe("?e=1");
+  });
+
+  it("should play the pasted text without accents or ñ when they are turned off", () => {
+    store({ mode: "custom", customText: "Mañana más", accents: false });
+    window.history.replaceState(null, "", "/?modo=propio");
+    const { container } = render(<Game onHome={vi.fn()} />);
+    expect(target(container)).toBe("Manana mas");
+  });
+
+  it("should send AltGr chars to the game when the text field lost focus", () => {
+    render(<Game onHome={vi.fn()} />);
+    field().blur();
+    fireEvent.keyDown(document.body, {
+      key: "ñ",
+      code: "KeyN",
+      ctrlKey: true,
+      altKey: true,
+    });
+    expect(document.activeElement).toBe(field());
+  });
+
   it("should play a click per key only when the sound is on", () => {
     const { container, unmount } = render(<Game onHome={vi.fn()} />);
     type(target(container).slice(0, 2));

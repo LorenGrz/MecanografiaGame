@@ -34,7 +34,7 @@ Non-negotiable for every agent and model working in this repo (source: agents-co
 
 ## Purpose
 
-Minimal typing trainer (Spanish UI) for the US-International keyboard: 76 row-by-row lessons plus a Monkeytype-style text mode in Spanish and English. Static site on GitHub Pages: https://lorengrz.github.io/MecanografiaGame/
+Minimal typing trainer (Spanish UI) for the US-International keyboard: 76 row-by-row lessons, a Monkeytype-style text mode in Spanish and English (Spanish with or without accents and ñ), and a mode to play your own pasted text. Static site on GitHub Pages: https://lorengrz.github.io/MecanografiaGame/
 
 ## Stack
 
@@ -137,7 +137,7 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 ## Known issues
 
 - Desktop only: there is no on-screen input for phones.
-- Accents and ñ rely on the OS layout being "English (US) - International" (dead keys); with plain US layout they cannot be typed.
+- Accents and ñ rely on the OS layout being "English (US) - International" (accents with dead keys, ñ with AltGr + n); with plain US layout they cannot be typed.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

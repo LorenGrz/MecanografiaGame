@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SETTINGS } from "@/lib/storage";
+import { DEFAULT_SETTINGS, type Settings } from "@/lib/storage";
 import { TopBar } from "./TopBar";
 
 describe("TopBar", () => {
@@ -13,6 +13,7 @@ describe("TopBar", () => {
         settings={DEFAULT_SETTINGS}
         onChange={vi.fn()}
         onOpenLessons={vi.fn()}
+        onOpenText={vi.fn()}
         onHome={vi.fn()}
       />,
     );
@@ -29,6 +30,7 @@ describe("TopBar", () => {
         settings={{ ...DEFAULT_SETTINGS, mode: "text" }}
         onChange={onChange}
         onOpenLessons={vi.fn()}
+        onOpenText={vi.fn()}
         onHome={vi.fn()}
       />,
     );
@@ -49,6 +51,7 @@ describe("TopBar", () => {
         }}
         onChange={vi.fn()}
         onOpenLessons={vi.fn()}
+        onOpenText={vi.fn()}
         onHome={vi.fn()}
       />,
     );
@@ -58,5 +61,66 @@ describe("TopBar", () => {
     expect(
       screen.getByRole("button", { name: "60" }).getAttribute("aria-pressed"),
     ).toBe("true");
+  });
+
+  const bar = (settings: Settings, onChange = vi.fn()) =>
+    render(
+      <TopBar
+        settings={settings}
+        onChange={onChange}
+        onOpenLessons={vi.fn()}
+        onOpenText={vi.fn()}
+        onHome={vi.fn()}
+      />,
+    );
+
+  it("should report accents off when the toggle is clicked in Spanish text", () => {
+    const onChange = vi.fn();
+    bar({ ...DEFAULT_SETTINGS, mode: "text" }, onChange);
+    fireEvent.click(screen.getByRole("button", { name: "acentos y ñ" }));
+    expect(onChange).toHaveBeenCalledWith({ accents: false });
+  });
+
+  it("should hide the accents toggle when the text is English", () => {
+    bar({ ...DEFAULT_SETTINGS, mode: "text", lang: "en" });
+    expect(screen.queryByRole("button", { name: "acentos y ñ" })).toBeNull();
+  });
+
+  it("should show the accents toggle and no time options when the text is pasted", () => {
+    bar({ ...DEFAULT_SETTINGS, mode: "custom", customText: "hola" });
+    expect(screen.getByRole("button", { name: "acentos y ñ" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "tiempo" })).toBeNull();
+  });
+
+  it("should open the paste box when cambiar texto is clicked", () => {
+    const onOpenText = vi.fn();
+    render(
+      <TopBar
+        settings={{ ...DEFAULT_SETTINGS, mode: "custom", customText: "hola" }}
+        onChange={vi.fn()}
+        onOpenLessons={vi.fn()}
+        onOpenText={onOpenText}
+        onHome={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "cambiar texto" }));
+    expect(onOpenText).toHaveBeenCalled();
+  });
+
+  it("should ask for a text when the custom mode has none yet", () => {
+    const onChange = vi.fn();
+    const onOpenText = vi.fn();
+    render(
+      <TopBar
+        settings={DEFAULT_SETTINGS}
+        onChange={onChange}
+        onOpenLessons={vi.fn()}
+        onOpenText={onOpenText}
+        onHome={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    expect(onOpenText).toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

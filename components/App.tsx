@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { load, type Mode, opensGame, urlFor } from "@/lib/storage";
+import {
+  hasCustomText,
+  load,
+  type Mode,
+  opensGame,
+  urlFor,
+} from "@/lib/storage";
 import { Game } from "./Game";
 import { Home } from "./Home";
 
@@ -13,15 +19,20 @@ function lessonToResume(): number | null {
     : null;
 }
 
-/** A clean link opens the start screen; links with ?e=N or ?modo=texto go straight to the game. */
+/** A clean link opens the start screen; links with ?e=N, ?modo=texto or ?modo=propio go straight to the game. */
 export function App() {
   const [playing, setPlaying] = useState(() =>
-    opensGame(window.location.search),
+    opensGame(window.location.search, load().settings),
   );
+  const [askText, setAskText] = useState(false);
 
+  /** "mi texto" with no text saved opens the game in its saved mode with the paste box open. */
   function start(mode: Mode) {
-    const settings = { ...load().settings, mode };
+    const saved = load().settings;
+    const ask = mode === "custom" && !hasCustomText(saved);
+    const settings = ask ? saved : { ...saved, mode };
     window.history.replaceState(null, "", urlFor(settings));
+    setAskText(ask);
     setPlaying(true);
   }
 
@@ -31,7 +42,7 @@ export function App() {
   }
 
   return playing ? (
-    <Game onHome={home} />
+    <Game onHome={home} askText={askText} />
   ) : (
     <Home resume={lessonToResume()} onStart={start} />
   );

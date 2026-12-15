@@ -109,7 +109,10 @@ for (const key of KEYS.values()) {
   if (key.shifted) DIRECT.set(key.shifted, [shiftFor(key), key.code]);
 }
 
-/** US-International dead keys: ' + vowel = acute, " + u = ü, ~ + n = ñ. */
+/** ñ is typed with AltGr + n, so only its letter key lights up. */
+const ALTGR: Record<string, string> = { ñ: "n" };
+
+/** US-International dead keys: ' + vowel = acute, " + u = ü. */
 const DEAD: Record<string, [string, string]> = {
   á: ["'", "a"],
   é: ["'", "e"],
@@ -117,17 +120,18 @@ const DEAD: Record<string, [string, string]> = {
   ó: ["'", "o"],
   ú: ["'", "u"],
   ü: ['"', "u"],
-  ñ: ["~", "n"],
 };
 
 /**
  * Keys to press for a char, as a sequence of chords (keys held together).
- * "a" → [[KeyA]], "A" → [[ShiftRight, KeyA]], "ñ" → [[ShiftRight, Backquote], [KeyN]].
+ * "a" → [[KeyA]], "A" → [[ShiftRight, KeyA]], "á" → [[Quote], [KeyA]], "ñ" → [[KeyN]].
  */
 export function chordsFor(ch: string): string[][] | undefined {
   const direct = DIRECT.get(ch);
   if (direct) return [direct];
   const lower = ch.toLowerCase();
+  const altGr = ALTGR[lower];
+  if (altGr) return chordsFor(lower === ch ? altGr : altGr.toUpperCase());
   const dead = DEAD[lower];
   if (!dead) return undefined;
   const [accent, base] = dead;

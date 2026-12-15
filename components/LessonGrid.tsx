@@ -1,5 +1,6 @@
 import { LESSONS, PART_STARTS } from "@/lib/lessons";
 import type { Best } from "@/lib/storage";
+import { Modal } from "./Modal";
 
 type Props = {
   current: number;
@@ -22,23 +23,7 @@ const PARTS = [
 /** Modal grid of the 76 lessons by part; done ones are filled, the current one outlined. */
 export function LessonGrid({ current, best, onPick, onClose }: Props) {
   return (
-    <dialog
-      ref={(el) => {
-        if (el && !el.open) el.showModal();
-      }}
-      onClose={onClose}
-      aria-label="ejercicios"
-      className="m-auto max-h-[90vh] w-[min(720px,92vw)] rounded-2xl bg-bg p-8 text-ink shadow-2xl backdrop:bg-black/60"
-    >
-      <form method="dialog" className="absolute top-4 right-4">
-        <button
-          type="submit"
-          aria-label="cerrar"
-          className="size-8 rounded-md text-xl leading-none text-sub hover:bg-key hover:text-ink"
-        >
-          ×
-        </button>
-      </form>
+    <Modal label="ejercicios" onClose={onClose}>
       <ol className="flex flex-col gap-5">
         {PART_STARTS.map((from, p) => {
           const to = PART_STARTS[p + 1] ?? LESSONS.length;
@@ -77,6 +62,6 @@ export function LessonGrid({ current, best, onPick, onClose }: Props) {
           );
         })}
       </ol>
-    </dialog>
+    </Modal>
   );
 }

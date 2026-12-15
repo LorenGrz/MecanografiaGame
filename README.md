@@ -6,10 +6,15 @@ https://lorengrz.github.io/MecanografiaGame/
 - **Lecciones**: 76 exercises in 8 parts that introduce the keyboard row by row (home, top, bottom,
   numbers, review). Each try generates new random text from the lesson's keys.
 - **Texto**: Monkeytype-style mode with common Spanish or English words, by time (15/30/60 s) or by
-  word count (10/25/50), with optional punctuation. Spanish uses accents and ñ via dead keys.
+  word count (10/25/50), with optional punctuation. Spanish uses accents via dead keys (the keyboard lights `'` then the vowel) and ñ via
+  AltGr + n (it lights only the N).
+  A toggle (`áñ`) turns accents and ñ off (á → a, ñ → n).
+- **Mi texto**: paste your own text and type it once through. It is cleaned to what the keyboard can
+  type (typographic quotes and dashes become plain ones, line breaks become spaces, emojis go away),
+  kept in the browser, and the accents toggle applies to it too; `?modo=propio` opens it.
 - A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
   and the hands show which finger to use. Results: ppm, accuracy, errors, time.
-- A clean link opens a start screen (lecciones / texto, showing the lesson to continue); `?e=N` and
+- A clean link opens a start screen (lecciones / texto / mi texto, showing the lesson to continue); `?e=N` and
   `?modo=texto` go straight to the game, and the name at the top goes back to the start screen.
 - Everything scales from one size unit (the smaller of what the width and height allow), so the
   keyboard and hands always fit, half-screen windows included.
@@ -40,7 +45,7 @@ pnpm lint && pnpm typecheck && pnpm build
 ## Lessons learned
 
 - `cacheComponents` (create-next-app default in Next 16) is incompatible with `output: "export"`.
-- A hidden `<input>` plus `input`/`compositionend` events handles dead keys (á, ñ) without
+- A hidden `<input>` plus `input`/`compositionend` events handles dead keys and AltGr (á, ñ) without
   decoding key codes.
 
 ## Next steps

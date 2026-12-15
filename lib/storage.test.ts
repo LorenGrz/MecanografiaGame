@@ -33,4 +33,43 @@ describe("storage", () => {
     expect(opensGame("?e=999")).toBe(false);
     expect(opensGame("?utm_source=x&fbclid=y")).toBe(false);
   });
+
+  it("should keep the pasted text and the accents choice when they are valid", () => {
+    const s = parseSettings({
+      mode: "custom",
+      customText: "hola",
+      accents: false,
+    });
+    expect(s).toMatchObject({
+      mode: "custom",
+      customText: "hola",
+      accents: false,
+    });
+  });
+
+  it("should fall back to no text and accents on when the stored values are invalid", () => {
+    expect(parseSettings({ customText: 3, accents: "no" })).toMatchObject({
+      customText: "",
+      accents: true,
+    });
+  });
+
+  it("should clean the stored pasted text when it has chars without a key", () => {
+    expect(parseSettings({ customText: " 😀 a\n b " }).customText).toBe("a b");
+  });
+
+  it("should leave the custom mode when there is no text to play", () => {
+    expect(parseSettings({ mode: "custom", customText: "" }).mode).toBe(
+      DEFAULT_SETTINGS.mode,
+    );
+    const custom = {
+      ...DEFAULT_SETTINGS,
+      mode: "custom" as const,
+      customText: "hola",
+    };
+    expect(urlFor(custom)).toBe("?modo=propio");
+    expect(applyUrl(custom, "?modo=propio")).toEqual(custom);
+    expect(opensGame("?modo=propio", custom)).toBe(true);
+    expect(opensGame("?modo=propio")).toBe(false);
+  });
 });
