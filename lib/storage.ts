@@ -40,6 +40,10 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const KEY = "mecanografia:v1";
 
+/** The custom mode can only be played with a pasted text saved. */
+export const hasCustomText = (s: Pick<Settings, "customText">): boolean =>
+  s.customText !== "";
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null;
 
@@ -64,7 +68,7 @@ export function parseSettings(raw: unknown): Settings {
     mode:
       r.mode === "text" ||
       r.mode === "lessons" ||
-      (r.mode === "custom" && customText !== "")
+      (r.mode === "custom" && hasCustomText({ customText }))
         ? r.mode
         : d.mode,
     lesson: isLesson(r.lesson) ? r.lesson : d.lesson,
@@ -114,9 +118,7 @@ export function applyUrl(settings: Settings, search: string): Settings {
   const modo = params.get("modo");
   if (modo === "texto") return { ...settings, mode: "text" };
   if (modo === "propio")
-    return settings.customText === ""
-      ? settings
-      : { ...settings, mode: "custom" };
+    return hasCustomText(settings) ? { ...settings, mode: "custom" } : settings;
   const e = Number(params.get("e"));
   return isLesson(e - 1)
     ? { ...settings, mode: "lessons", lesson: e - 1 }

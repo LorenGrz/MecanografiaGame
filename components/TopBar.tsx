@@ -3,6 +3,7 @@ import { Wordmark } from "./Wordmark";
 import type { Lang } from "@/lib/words";
 import {
   AMOUNTS,
+  hasCustomText,
   type Mode,
   type Settings,
   type TextKind,
@@ -95,7 +96,7 @@ export function TopBar({
               key={m}
               on={s.mode === m}
               onClick={() =>
-                m === "custom" && s.customText === ""
+                m === "custom" && !hasCustomText(s)
                   ? onOpenText()
                   : onChange({ mode: m })
               }

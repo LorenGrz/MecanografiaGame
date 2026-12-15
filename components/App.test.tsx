@@ -85,6 +85,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
     expect(typingField()).toBeTruthy();
     expect(screen.getByRole("dialog", { name: "mi texto" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText("pegá tu texto"));
     expect(window.location.search).toBe("?e=1");
   });
 

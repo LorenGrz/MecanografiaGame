@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { load, type Mode, opensGame, urlFor } from "@/lib/storage";
+import {
+  hasCustomText,
+  load,
+  type Mode,
+  opensGame,
+  urlFor,
+} from "@/lib/storage";
 import { Game } from "./Game";
 import { Home } from "./Home";
 
@@ -23,7 +29,7 @@ export function App() {
   /** "mi texto" with no text saved opens the game in its saved mode with the paste box open. */
   function start(mode: Mode) {
     const saved = load().settings;
-    const ask = mode === "custom" && saved.customText === "";
+    const ask = mode === "custom" && !hasCustomText(saved);
     const settings = ask ? saved : { ...saved, mode };
     window.history.replaceState(null, "", urlFor(settings));
     setAskText(ask);

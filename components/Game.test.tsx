@@ -182,6 +182,7 @@ describe("Game", () => {
   it("should play the pasted text, cleaned, when the player saves one", () => {
     const { container } = render(<Game onHome={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("pegá tu texto"));
     fireEvent.change(screen.getByLabelText("pegá tu texto"), {
       target: { value: "“Mañana”\n  llueve" },
     });

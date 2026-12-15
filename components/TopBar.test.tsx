@@ -63,25 +63,31 @@ describe("TopBar", () => {
     ).toBe("true");
   });
 
-  it("should offer the accents toggle when the text is Spanish or pasted", () => {
-    const onChange = vi.fn();
-    const bar = (settings: Settings) => (
+  const bar = (settings: Settings, onChange = vi.fn()) =>
+    render(
       <TopBar
         settings={settings}
         onChange={onChange}
         onOpenLessons={vi.fn()}
         onOpenText={vi.fn()}
         onHome={vi.fn()}
-      />
+      />,
     );
-    const { rerender } = render(bar({ ...DEFAULT_SETTINGS, mode: "text" }));
+
+  it("should report accents off when the toggle is clicked in Spanish text", () => {
+    const onChange = vi.fn();
+    bar({ ...DEFAULT_SETTINGS, mode: "text" }, onChange);
     fireEvent.click(screen.getByRole("button", { name: "acentos y ñ" }));
     expect(onChange).toHaveBeenCalledWith({ accents: false });
+  });
 
-    rerender(bar({ ...DEFAULT_SETTINGS, mode: "text", lang: "en" }));
+  it("should hide the accents toggle when the text is English", () => {
+    bar({ ...DEFAULT_SETTINGS, mode: "text", lang: "en" });
     expect(screen.queryByRole("button", { name: "acentos y ñ" })).toBeNull();
+  });
 
-    rerender(bar({ ...DEFAULT_SETTINGS, mode: "custom", customText: "hola" }));
+  it("should show the accents toggle and no time options when the text is pasted", () => {
+    bar({ ...DEFAULT_SETTINGS, mode: "custom", customText: "hola" });
     expect(screen.getByRole("button", { name: "acentos y ñ" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "tiempo" })).toBeNull();
   });

@@ -45,11 +45,17 @@ describe("storage", () => {
       customText: "hola",
       accents: false,
     });
-    expect(parseSettings({ customText: " 😀 a\n b " }).customText).toBe("a b");
+  });
+
+  it("should fall back to no text and accents on when the stored values are invalid", () => {
     expect(parseSettings({ customText: 3, accents: "no" })).toMatchObject({
       customText: "",
       accents: true,
     });
+  });
+
+  it("should clean the stored pasted text when it has chars without a key", () => {
+    expect(parseSettings({ customText: " 😀 a\n b " }).customText).toBe("a b");
   });
 
   it("should leave the custom mode when there is no text to play", () => {
