@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "MecanografiaGame",
+  "org": null,
+  "stacks": ["next"],
+  "extras": [],
+  "decisions": [
+    {
+      "key": "frontend-style",
+      "title": "Frontend architecture",
+      "value": "simple",
+      "why": "A single game screen: pure logic in src/lib, UI in src/components.",
+      "alternatives": ["feature-sliced: more structure than one screen needs"],
+      "source": "user"
+    },
+    {
+      "key": "data",
+      "title": "Data and persistence",
+      "value": "localStorage only",
+      "why": "Progress, best WPM and settings are per browser; no backend on a static site.",
+      "alternatives": [
+        "a backend with accounts: not needed for a personal practice tool"
+      ],
+      "source": "user"
+    },
+    {
+      "key": "auth",
+      "title": "Auth strategy",
+      "value": "none",
+      "why": "No accounts; everything is local to the browser.",
+      "alternatives": [],
+      "source": "user"
+    },
+    {
+      "key": "testing",
+      "title": "Testing",
+      "value": "Vitest unit tests for the typing engine, lessons, word generator and keymap; manual browser check for UI",
+      "why": "The logic that can break silently is pure and cheap to test.",
+      "alternatives": [
+        "Playwright e2e: more setup than a one-screen game needs now"
+      ],
+      "source": "user"
+    },
+    {
+      "key": "deploy",
+      "title": "Deploy target",
+      "value": "GitHub Pages via Actions, Next.js static export with basePath /MecanografiaGame, public repo",
+      "why": "Free hosting; Pages on the free plan requires a public repo.",
+      "alternatives": [
+        "Vercel: not requested",
+        "private repo: needs GitHub Pro"
+      ],
+      "source": "user"
+    },
+    {
+      "key": "sdd",
+      "title": "Specs before features",
+      "value": "light",
+      "why": "Only big features get a spec; small changes go straight to implementation.",
+      "alternatives": ["required", "off"],
+      "source": "user"
+    }
+  ],
+  "pending": []
+}
