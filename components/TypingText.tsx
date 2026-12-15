@@ -31,12 +31,13 @@ export function TypingText({ target, typed, typing }: Props) {
     box.style.transform = `translateY(${-Math.max(0, y - line)}px)`;
   }, [typed, target]);
 
+  // Each space opens the word after it, so a line that wraps starts with its space, in view.
   const words: { start: number; text: string }[] = [];
   let start = 0;
-  for (let i = 0; i < target.length; i++) {
-    if (target[i] === " " || i === target.length - 1) {
-      words.push({ start, text: target.slice(start, i + 1) });
-      start = i + 1;
+  for (let i = 1; i <= target.length; i++) {
+    if (i === target.length || target[i] === " ") {
+      words.push({ start, text: target.slice(start, i) });
+      start = i;
     }
   }
 
