@@ -21,7 +21,7 @@ describe("TopBar", () => {
     expect(screen.queryByRole("button", { name: "tiempo" })).toBeNull();
   });
 
-  it("should switch to the time amounts when the time option is chosen in text mode", () => {
+  it("should report the new text options when they are chosen", () => {
     const onChange = vi.fn();
     render(
       <TopBar
@@ -34,8 +34,26 @@ describe("TopBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "puntuación" }));
     expect(onChange).toHaveBeenCalledWith({ textKind: "time", amount: 30 });
     expect(onChange).toHaveBeenCalledWith({ punctuation: true });
+  });
+
+  it("should show the time amounts when the settings are timed", () => {
+    render(
+      <TopBar
+        settings={{
+          ...DEFAULT_SETTINGS,
+          mode: "text",
+          textKind: "time",
+          amount: 60,
+        }}
+        onChange={vi.fn()}
+        onOpenLessons={vi.fn()}
+      />,
+    );
+    for (const n of ["15", "30", "60"])
+      expect(screen.getByRole("button", { name: n })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "25" })).toBeNull();
     expect(
-      screen.getByRole("button", { name: "25" }).getAttribute("aria-pressed"),
+      screen.getByRole("button", { name: "60" }).getAttribute("aria-pressed"),
     ).toBe("true");
   });
 });

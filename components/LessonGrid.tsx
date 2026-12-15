@@ -57,6 +57,8 @@ export function LessonGrid({ current, best, onPick, onClose }: Props) {
                       key={i}
                       type="button"
                       title={`${keys}${done ? ` · ${best[i]} ppm` : ""}`}
+                      aria-label={`${i + 1}${done ? ", hecho" : ""}`}
+                      aria-current={i === current || undefined}
                       onClick={() => onPick(i)}
                       className={`size-9 rounded-md text-[13px] transition-colors ${
                         i === current

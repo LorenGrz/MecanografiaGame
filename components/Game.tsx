@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Hands } from "./Hands";
 import { Keyboard } from "./Keyboard";
 import { LessonGrid } from "./LessonGrid";
@@ -9,16 +9,27 @@ import { TopBar } from "./TopBar";
 import { TypingText } from "./TypingText";
 import { useTypingGame } from "./useTypingGame";
 
+type KeyLike = Pick<
+  KeyboardEvent,
+  "key" | "code" | "ctrlKey" | "altKey" | "preventDefault"
+>;
+
 export function Game() {
   const game = useTypingGame();
   const field = useRef<HTMLInputElement>(null);
   const [blurred, setBlurred] = useState(false);
   const [picking, setPicking] = useState(false);
 
+  // Latest key handler for the window listener below, which subscribes once.
+  const handleKeyRef = useRef<(e: KeyLike) => void>(() => undefined);
+  useEffect(() => {
+    handleKeyRef.current = handleKey;
+  });
+
   // Typing anywhere goes to the game (like Monkeytype). Tab, Enter and Space keep working on buttons,
   // and nothing is stolen while the lesson grid is open.
   useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (
         document.querySelector("dialog[open]") ||
         e.ctrlKey ||
@@ -30,7 +41,11 @@ export function Game() {
         e.key.length === 1 || e.key === "Backspace" || e.key === "Dead";
       const onButton = document.activeElement instanceof HTMLButtonElement;
       if (!typing || (onButton && e.key === " ")) return;
-      if (document.activeElement !== field.current) field.current?.focus();
+      if (document.activeElement === field.current) return;
+      field.current?.focus();
+      // This keydown already went to another element: chars still arrive through `input`,
+      // but Backspace and dead keys must be handled here.
+      if (e.key === "Backspace" || e.key === "Dead") handleKeyRef.current(e);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -42,7 +57,7 @@ export function Game() {
     if (text) game.input(text);
   }
 
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+  function handleKey(e: KeyLike) {
     if (e.key === "Escape") {
       // Keyboard way out of the text field, to the options.
       document.querySelector<HTMLButtonElement>("header button")?.focus();
@@ -87,7 +102,7 @@ export function Game() {
         autoCorrect="off"
         spellCheck={false}
         className="pointer-events-none absolute size-0 opacity-0"
-        onKeyDown={onKeyDown}
+        onKeyDown={(e) => handleKey(e)}
         onKeyUp={game.keyUp}
         onInput={(e) => {
           if (!(e.nativeEvent as InputEvent).isComposing)

@@ -7,6 +7,11 @@ describe("lessons", () => {
     expect(PART_STARTS).toHaveLength(8);
     expect(LESSONS[0]).toBe("fj");
     expect(LESSONS[22]).toBe("fghjrtuy");
+    expect(LESSONS[43]).toBe(",./;acdfjklmsvxz");
+    expect(LESSONS[50]).toBe(",cdefijkmruv");
+    expect(LESSONS[58]).toBe("67");
+    expect(LESSONS[73]).toBe("0123456789");
+    expect(LESSONS[74]).toBe("0123456789;adfghjkls");
   });
 
   it("should only use the lesson keys when generating text", () => {

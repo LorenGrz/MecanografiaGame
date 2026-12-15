@@ -18,12 +18,13 @@ describe("LessonGrid", () => {
 
     expect(screen.getAllByRole("listitem")).toHaveLength(8);
     expect(screen.getByRole("button", { name: "76" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "1" }).className).toContain(
-      "bg-key",
-    );
-    expect(screen.getByRole("button", { name: "3" }).className).toContain(
-      "outline-accent",
-    );
+    expect(screen.getByRole("button", { name: "1, hecho" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "3" }).getAttribute("aria-current"),
+    ).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "2" }).getAttribute("aria-current"),
+    ).toBeNull();
   });
 
   it("should report the picked lesson index when a lesson is clicked", () => {
