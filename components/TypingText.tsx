@@ -42,7 +42,7 @@ export function TypingText({ target, typed, typing }: Props) {
 
   return (
     <div
-      className="relative w-full overflow-hidden text-[clamp(20px,2.2vw,30px)] leading-[1.6]"
+      className="relative w-full overflow-hidden text-[calc(var(--u)*0.47)] leading-[1.6]"
       style={{ height: `${LINES * 1.6}em` }}
     >
       <div

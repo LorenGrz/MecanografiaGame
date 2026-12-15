@@ -14,11 +14,7 @@ export function Keyboard({ next, down, wrong }: Props) {
     <div
       aria-hidden
       className="flex flex-col items-center select-none"
-      style={{
-        gap: GAP,
-        ["--u" as string]:
-          "clamp(28px, min(calc((100vw - 80px) / 17), calc((100vh - 400px) / 6.5)), 64px)",
-      }}
+      style={{ gap: GAP }}
     >
       {ROWS.map((row, r) => (
         <div key={r} className="flex" style={{ gap: GAP }}>

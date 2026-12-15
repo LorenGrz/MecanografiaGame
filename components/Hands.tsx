@@ -65,7 +65,7 @@ export function Hands({ active }: Props) {
     <svg
       aria-hidden
       viewBox="0 0 400 140"
-      className="h-auto w-[clamp(220px,28vw,360px)]"
+      className="h-auto w-[calc(var(--u)*5.5)]"
     >
       <Hand side="L" active={active} />
       <Hand side="R" active={active} />
