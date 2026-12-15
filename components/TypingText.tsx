@@ -8,11 +8,13 @@ type Props = {
 
 const LINES = 3;
 
+const charAt = (root: ParentNode, i: number) =>
+  root.querySelector<HTMLElement>(`[data-i="${i}"]`);
+
 /** True when char `i` is a space and the char after it was laid out on the next line. */
 export function endsLine(root: ParentNode, i: number): boolean {
-  const at = (n: number) => root.querySelector<HTMLElement>(`[data-i="${n}"]`);
-  const space = at(i);
-  const next = at(i + 1);
+  const space = charAt(root, i);
+  const next = charAt(root, i + 1);
   return (
     space?.textContent === " " &&
     next !== null &&
@@ -31,9 +33,7 @@ export function TypingText({ target, typed, typing }: Props) {
     const bar = caret.current;
     if (!box || !bar) return;
     const at = typed.length;
-    const span = box.querySelector<HTMLElement>(
-      `[data-i="${Math.min(at, target.length - 1)}"]`,
-    );
+    const span = charAt(box, Math.min(at, target.length - 1));
     if (!span) return;
     const x = span.offsetLeft + (at >= target.length ? span.offsetWidth : 0);
     const y = span.offsetTop;

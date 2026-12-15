@@ -258,6 +258,18 @@ describe("Game", () => {
       ).toContain("text-ink");
     });
 
+    it("should do nothing when the next char is a letter at the end of the line", () => {
+      const { container } = render(<Game onHome={vi.fn()} />);
+      const text = target(container);
+      const space = text.indexOf(" ");
+      wrapAfter(space - 1);
+      type(text.slice(0, space - 1));
+      fireEvent.keyDown(field(), { key: "Enter", code: "Enter" });
+      expect(
+        container.querySelector(`[data-i="${space - 1}"]`)?.className,
+      ).toContain("text-sub");
+    });
+
     it("should do nothing when the next space does not end the line", () => {
       const { container } = render(<Game onHome={vi.fn()} />);
       const text = target(container);
