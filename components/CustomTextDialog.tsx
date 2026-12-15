@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cleanText } from "@/lib/words";
+import { Modal } from "./Modal";
 
 type Props = {
   /** The text saved before, to edit it. */
@@ -14,26 +15,7 @@ export function CustomTextDialog({ text, onSave, onClose }: Props) {
   const [empty, setEmpty] = useState(false);
 
   return (
-    <dialog
-      ref={(el) => {
-        if (el && !el.open) {
-          el.showModal();
-          el.querySelector("textarea")?.focus();
-        }
-      }}
-      onClose={onClose}
-      aria-label="mi texto"
-      className="m-auto w-[min(720px,92vw)] rounded-2xl bg-bg p-8 text-ink shadow-2xl backdrop:bg-black/60"
-    >
-      <form method="dialog" className="absolute top-4 right-4">
-        <button
-          type="submit"
-          aria-label="cerrar"
-          className="size-8 rounded-md text-xl leading-none text-sub hover:bg-key hover:text-ink"
-        >
-          ×
-        </button>
-      </form>
+    <Modal label="mi texto" onClose={onClose}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -53,8 +35,9 @@ export function CustomTextDialog({ text, onSave, onClose }: Props) {
           defaultValue={text}
           rows={8}
           spellCheck={false}
+          data-autofocus
           onChange={() => setEmpty(false)}
-          className="w-full resize-y rounded-md bg-key p-3 text-[15px] leading-relaxed text-ink outline-none focus:outline-2 focus:outline-accent"
+          className="w-full resize-y rounded-md bg-key p-3 text-[13px] leading-relaxed text-ink outline-none focus:outline-2 focus:outline-accent"
         />
         <div className="flex items-center justify-between gap-4">
           <p role="alert" className="text-[13px] text-error">
@@ -68,6 +51,6 @@ export function CustomTextDialog({ text, onSave, onClose }: Props) {
           </button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }
