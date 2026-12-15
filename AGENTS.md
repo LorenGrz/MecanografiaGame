@@ -34,23 +34,25 @@ Non-negotiable for every agent and model working in this repo (source: agents-co
 
 ## Purpose
 
-<!-- One or two sentences: what this project does and for whom. -->
+Minimal typing trainer (Spanish UI) for the US-International keyboard: 76 row-by-row lessons plus a Monkeytype-style text mode in Spanish and English. Static site on GitHub Pages: https://lorengrz.github.io/MecanografiaGame/
 
 ## Stack
 
-- Type: next
+- Next.js 16 (App Router, `output: "export"`, `basePath: "/MecanografiaGame"`), React 19, TypeScript, Tailwind v4
+- Vitest 5 + Testing Library (jsdom) - needs Node 22 (CI); on Node 20 run `npx -p node@22 node node_modules/vitest/vitest.mjs run`
 - Package manager: pnpm
 
 ## Commands
 
-| Command             | Purpose                          |
-| ------------------- | -------------------------------- |
-| `pnpm dev`          | Run the app locally              |
-| `pnpm test`         | Run the test suite               |
-| `pnpm lint`         | Lint (`--max-warnings 0` in CI)  |
-| `pnpm typecheck`    | Type-check without emitting      |
-| `pnpm format`       | Auto-format                      |
-| `pnpm format:check` | Check formatting without writing |
+| Command             | Purpose                                          |
+| ------------------- | ------------------------------------------------ |
+| `pnpm dev`          | Run the app at `localhost:3000/MecanografiaGame` |
+| `pnpm test`         | Run the test suite                               |
+| `pnpm lint`         | Lint (`--max-warnings 0` in CI)                  |
+| `pnpm typecheck`    | Type-check without emitting                      |
+| `pnpm format`       | Auto-format                                      |
+| `pnpm format:check` | Check formatting without writing                 |
+| `pnpm build`        | Static export to `out/`                          |
 
 <!-- agents-index:start -->
 
@@ -71,40 +73,25 @@ Before implementing, read the skill for what you are touching.
 
 <!-- agents-index:end -->
 
-## How we work (specs for big work, with mattpocock-skills)
+## How we work
 
-1. Everything starts as an issue in the Project: `scripts/gh-flow.sh issue <feat|fix|refactor|chore> "<title>"`.
-2. `feat`/`refactor` work that is big (touches several modules or needs a design decision): `grilling` interview -> `to-spec` writes `.scratch/<slug>/spec.md` -> `to-tickets` splits it into `.scratch/<slug>/issues/NN-<slug>.md`. Small changes skip the spec and go straight to step 4 (they still ship with tests).
-3. `fix` work: `diagnosing-bugs`; only write a spec if the fix changes behavior.
-4. `scripts/gh-flow.sh start <feat|fix|refactor> <slug> --issue N` (or one worktree per ticket for parallel work).
-5. Execute ticket by ticket, test first with `tdd` (`implement-spec` runs the unblocked tickets in parallel).
-6. `code-review` (Standards and Spec) -> `scripts/gh-flow.sh pr` (what must outlive the spec goes to an ADR first) -> wait for CI to go green -> `scripts/gh-flow.sh merge`. The issue closes and the Project moves it to Done automatically.
-7. Agents without mattpocock-skills installed: follow the same seven steps manually.
-
-`to-spec`, `to-tickets` and `implement-spec` are invoked by the user (`/to-spec`, ...); an agent reads their `SKILL.md` and follows it instead. Their issue tracker is `.scratch/` (local, gitignored), not the Project.
-
-### Branch and PR rules
-
-- Base branch is `dev`. Never commit or push directly to `dev` or `main`.
-- One branch per issue: `feat|fix|refactor/<issue>-<slug>`.
-- PR titles are Conventional Commits (`feat: ...`, `fix: ...`, `refactor: ...`, `chore: ...`) - the squash merge uses the PR title as the commit message.
-- `main` only changes via `scripts/gh-flow.sh release` (a `dev` -> `main` PR, merged with a merge commit).
+1. Big `feat`/`refactor` work (several modules or a design decision): `grilling` interview -> spec or plan in `.scratch/<slug>/`. Small changes go straight to step 2 (they still ship with tests).
+2. `fix` work: `diagnosing-bugs` first.
+3. Branch from `main`: `git checkout -b feat|fix|refactor/<slug> origin/main`, test first, atomic Conventional Commits.
+4. Review (Standards and Spec), push the branch, `gh pr create --base main`, wait for CI, merge with a merge commit, delete the branch.
+5. Every merge to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ### Workflow contract (where each rule is enforced)
 
-Changing one of these rules (base branch, branch naming, merge strategy, required checks, commit format) means updating **every** row below in the same PR, plus an ADR in `docs/decisions/`.
+Light flow (ADR 0008): no `dev` branch, no Project board. Changing a rule below means updating every row in the same PR, plus an ADR.
 
-| Rule                                               | Documented         | Enforced by                                                                                     |
-| -------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| No direct commits/pushes to `dev`/`main`           | this section       | `.claude/hooks/guard-branch.sh`, `.githooks/pre-push`, GitHub branch protection                 |
-| Branch naming `feat\|fix\|refactor/<issue>-<slug>` | this section       | `scripts/gh-flow.sh start`                                                                      |
-| PR to `dev`, squash merge, delete branch           | this section       | `scripts/gh-flow.sh pr\|merge`, repo merge settings                                             |
-| Conventional Commit PR titles                      | this section       | `.github/workflows/pr-title.yml`                                                                |
-| Lint/typecheck/test/build must pass                | Definition of done | `.github/workflows/ci.yml` (`ci` check, required by branch protection), `scripts/gh-flow.sh pr` |
-| Releases `dev` -> `main`                           | this section       | `scripts/gh-flow.sh release`                                                                    |
-| Issues tracked in the Project                      | Project backlog    | `.github/ISSUE_TEMPLATE/*.yml` (`projects:`), `scripts/gh-flow.sh issue`                        |
-
-GitHub-side settings (branch protection, merge strategy) are not in the repo: change them with `gh` and record the change in the ADR. CI warns (`scripts/docs-check.sh`) when a PR touches an enforcement file without touching `AGENTS.md`.
+| Rule                                      | Documented         | Enforced by                                                   |
+| ----------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| No direct commits/pushes to `main`        | this section       | `.claude/hooks/guard-branch.sh`, `.githooks/pre-push`         |
+| PR to `main`, merge commit, delete branch | this section       | manual (`gh pr merge --merge --delete-branch`)                |
+| Conventional Commit PR titles             | this section       | `.github/workflows/pr-title.yml`                              |
+| Lint/typecheck/test/build must pass       | Definition of done | `.github/workflows/ci.yml`                                    |
+| Deploy on merge to `main`                 | this section       | `.github/workflows/deploy.yml` (Pages source: GitHub Actions) |
 
 ## Engineering standards
 
@@ -120,7 +107,12 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 - **Testing**: behavior over implementation, name by `should <expected> when <condition>`, mock at the boundary, cover happy path + edge cases + errors. Deeper: `unit-test-generator` to write, `execute-test-suite` to run and fix.
 - **Commits**: Conventional Commits (`type(scope): subject`), one logical change per commit. Deeper: `conventional-commit-generator`.
 
-{{STACK_CONVENTIONS}}
+## Stack conventions
+
+- Pure logic lives in `lib/` (no React, fully unit-tested); UI in `components/`; `app/` only wires the page.
+- The game is client-only (`components/GameLoader.tsx` uses `dynamic(..., { ssr: false })`): it reads `localStorage`, the URL and random text on first render.
+- `useEffect` only for outside systems (window keydown focus, the timer interval); layout reads in `TypingText` use `useLayoutEffect` and write styles to refs, never state.
+- localStorage is an untrusted boundary: `lib/storage.ts` `parseSettings` narrows it.
 
 ## Documentation rules
 
@@ -142,8 +134,23 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 
 ## Known issues
 
-<!-- Keep this list current; delete the placeholder once there is real content. -->
+- Desktop only: there is no on-screen input for phones.
+- Accents and ñ rely on the OS layout being "English (US) - International" (dead keys); with plain US layout they cannot be typed.
 
-## Project backlog
+<!-- BEGIN:nextjs-agent-rules -->
 
-https://github.com/users/LorenGrz/projects/TBD
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

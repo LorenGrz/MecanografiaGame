@@ -23,4 +23,7 @@ GitHub Pages via Actions, Next.js static export with basePath /MecanografiaGame,
 
 ## Consequences
 
-<!-- Fill in: what gets easier or harder, and what to revisit. -->
+- No server: progress lives in each browser's localStorage, and every asset path goes through `basePath`.
+- `cacheComponents` and `partialPrefetching` (create-next-app defaults) are off: Next 16 does not support them with `output: "export"`.
+- The game renders client-only (`dynamic(..., { ssr: false })`), so the exported HTML is just the shell.
+- The source is public; nothing secret may ever be committed.

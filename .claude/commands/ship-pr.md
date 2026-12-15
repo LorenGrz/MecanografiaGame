@@ -12,11 +12,11 @@ Running this command is the explicit authorization to commit and push in this ru
 
 ## Flow
 
-1. **Branch**: on the base branch or `main`, create `<type>/<slug>` (or `scripts/gh-flow.sh start <type> <slug> --issue N` if there is an issue); confirm with `git ls-remote --heads origin <branch>` that it does not exist. Otherwise keep the current branch.
+1. **Branch**: on the base branch or `main`, create `<type>/<slug>`; confirm with `git ls-remote --heads origin <branch>` that it does not exist. Otherwise keep the current branch.
 2. **Fresh base**: `git fetch origin`; check the branch descends from `origin/<base>` and say so in the final summary if not. Never rebase on your own.
 3. **Commits**: the full `/smart-commit` flow.
 4. **Checks**: run lint, typecheck and tests from the Commands table in `AGENTS.md` and record each real result; they go into `How to test`.
-5. **PR**: write the body per `/pr-message` to a file in the scratchpad (not inline: heredocs and backticks break the markdown). Run `bash scripts/gh-flow.sh pr --title "<title>"` (it runs the checks, pushes without force and opens the PR), then `gh pr edit --body-file <file>`. If the branch already has an open PR, only edit it.
+5. **PR**: write the body per `/pr-message` to a file in the scratchpad (not inline: heredocs and backticks break the markdown). Run the Definition of done checks, `git push -u origin <branch>` (no force), then `gh pr create --base main --title "<title>" --body-file <file>`. If the branch already has an open PR, only edit it.
 6. **Summary**: PR link, commits (sha and subject), checks with results, the `## Pending` block.
 
 Screenshots: do not take them; leave a placeholder per touched screen and list the ones still missing.

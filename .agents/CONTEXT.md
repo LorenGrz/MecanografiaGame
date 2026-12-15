@@ -4,11 +4,11 @@
 
 ## Purpose
 
-<!-- One or two sentences: what this project does and for whom. -->
+Minimal typing trainer for the US-International keyboard: 76 lessons + Monkeytype-style text mode (es/en). Live: https://lorengrz.github.io/MecanografiaGame/
 
 ## Stack
 
-next, pnpm.
+Next.js 16 static export (basePath `/MecanografiaGame`), React 19, Tailwind v4, Vitest 5 (Node 22), pnpm.
 
 ## Commands
 
@@ -16,7 +16,9 @@ See AGENTS.md for the full table (dev/test/lint/typecheck/format/format:check).
 
 ## Architecture
 
-<!-- Fill in as the project grows: modules, data flow, external services. -->
+- `lib/engine.ts`: pure typing session (wrong chars stay red until deleted; done when typed === target).
+- `lib/lessons.ts` (76 key sets, 8 parts), `lib/words.ts` (es/en lists, punctuation), `lib/keymap.ts` (US ANSI keys, fingers, shift and dead-key chords), `lib/storage.ts` (settings + best ppm in localStorage, URL `?e=N` / `?modo=texto`), `lib/sound.ts` (WebAudio click).
+- `components/useTypingGame.ts` owns state; `Game.tsx` wires a hidden input; `TypingText`, `Keyboard`, `Hands`, `Results`, `TopBar`, `LessonGrid` are presentational.
 
 ## Conventions
 
@@ -24,12 +26,12 @@ See the stack conventions section in AGENTS.md for stack-specific rules.
 
 ## Known issues
 
-<!-- Keep current. -->
+- Desktop only. Accents need the OS "US - International" layout.
 
 ## Repo facts
 
 - Owner: LorenGrz
-- Base branch: dev (main is release-only) — full git rules + where each is enforced: "Workflow contract" in AGENTS.md
-- Project number: TBD
+- Base branch: main (light flow, ADR 0008) — rules: "Workflow contract" in AGENTS.md
+- Deploy: GitHub Pages via `.github/workflows/deploy.yml` on push to main
 
 Last validated: 2026-12-15

@@ -2,7 +2,6 @@ name: Refactor
 description: Restructure existing code without changing behavior.
 title: "refactor: "
 labels: [refactor]
-projects: ["LorenGrz/TBD"]
 body:
   - type: textarea
     id: motivation
