@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Hands } from "./Hands";
 import { Keyboard } from "./Keyboard";
+import { CustomTextDialog } from "./CustomTextDialog";
 import { LessonGrid } from "./LessonGrid";
 import { Results } from "./Results";
 import { TopBar } from "./TopBar";
@@ -19,6 +20,7 @@ export function Game({ onHome }: { onHome: () => void }) {
   const field = useRef<HTMLInputElement>(null);
   const [blurred, setBlurred] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [writing, setWriting] = useState(false);
 
   // Latest key handler for the window listener below, which subscribes once.
   const handleKeyRef = useRef<(e: KeyLike) => void>(() => undefined);
@@ -91,6 +93,7 @@ export function Game({ onHome }: { onHome: () => void }) {
           field.current?.focus();
         }}
         onOpenLessons={() => setPicking(true)}
+        onOpenText={() => setWriting(true)}
         onHome={onHome}
       />
 
@@ -172,6 +175,21 @@ export function Game({ onHome }: { onHome: () => void }) {
           </div>
         </div>
       </div>
+
+      {writing && (
+        <CustomTextDialog
+          text={game.settings.customText}
+          onSave={(customText) => {
+            game.update({ mode: "custom", customText });
+            setWriting(false);
+            field.current?.focus();
+          }}
+          onClose={() => {
+            setWriting(false);
+            field.current?.focus();
+          }}
+        />
+      )}
 
       {picking && (
         <LessonGrid

@@ -34,7 +34,7 @@ Non-negotiable for every agent and model working in this repo (source: agents-co
 
 ## Purpose
 
-Minimal typing trainer (Spanish UI) for the US-International keyboard: 76 row-by-row lessons plus a Monkeytype-style text mode in Spanish and English. Static site on GitHub Pages: https://lorengrz.github.io/MecanografiaGame/
+Minimal typing trainer (Spanish UI) for the US-International keyboard: 76 row-by-row lessons, a Monkeytype-style text mode in Spanish and English (Spanish with or without accents and ñ), and a mode to play your own pasted text. Static site on GitHub Pages: https://lorengrz.github.io/MecanografiaGame/
 
 ## Stack
 

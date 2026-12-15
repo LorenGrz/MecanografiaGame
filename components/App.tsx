@@ -13,10 +13,10 @@ function lessonToResume(): number | null {
     : null;
 }
 
-/** A clean link opens the start screen; links with ?e=N or ?modo=texto go straight to the game. */
+/** A clean link opens the start screen; links with ?e=N, ?modo=texto or ?modo=propio go straight to the game. */
 export function App() {
   const [playing, setPlaying] = useState(() =>
-    opensGame(window.location.search),
+    opensGame(window.location.search, load().settings),
   );
 
   function start(mode: Mode) {

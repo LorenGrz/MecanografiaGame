@@ -1,3 +1,5 @@
+import { chordsFor } from "./keymap";
+
 export type Lang = "es" | "en";
 
 const EN = `the be of and a to in he have it that for they with as not on she at by this we you do but from or which one would
@@ -69,4 +71,30 @@ export function generateText(
       return out;
     })
     .join(" ");
+}
+
+/** Spanish without accents: á → a, ü → u, ñ → n (case kept). */
+export const stripAccents = (text: string): string =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
+
+const LOOKALIKES: [RegExp, string][] = [
+  [/[“”„«»]/g, '"'],
+  [/[‘’‚`]/g, "'"],
+  [/[—–‒−]/g, "-"],
+  [/…/g, "..."],
+];
+
+/**
+ * Pasted text made typeable on US-International: typographic quotes and dashes become plain ones,
+ * line breaks and runs of spaces become one space, accents with no key lose the accent (à → a),
+ * and anything else without a key is dropped.
+ */
+export function cleanText(raw: string): string {
+  let text = raw.normalize("NFC");
+  for (const [from, to] of LOOKALIKES) text = text.replace(from, to);
+  const typeable = [...text.replace(/\s+/g, " ")]
+    .map((ch) => (chordsFor(ch) ? ch : stripAccents(ch)))
+    .filter((ch) => ch.length === 1 && chordsFor(ch))
+    .join("");
+  return typeable.replace(/ +/g, " ").trim();
 }

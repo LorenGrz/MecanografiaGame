@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Minimal typing trainer for the US-International keyboard: 76 lessons + Monkeytype-style text mode (es/en). Live: https://lorengrz.github.io/MecanografiaGame/
+Minimal typing trainer for the US-International keyboard: 76 lessons + Monkeytype-style text mode (es/en, accents and ñ optional) + "mi texto" (play your own pasted text). Live: https://lorengrz.github.io/MecanografiaGame/
 
 ## Stack
 
@@ -17,9 +17,9 @@ See AGENTS.md for the full table (dev/test/lint/typecheck/format/format:check).
 ## Architecture
 
 - `lib/engine.ts`: pure typing session (wrong chars stay red until deleted; done when typed === target).
-- `lib/lessons.ts` (76 key sets, 8 parts), `lib/words.ts` (es/en lists, punctuation), `lib/keymap.ts` (US ANSI keys, fingers, shift and dead-key chords), `lib/storage.ts` (settings + best ppm in localStorage, URL `?e=N` / `?modo=texto`), `lib/sound.ts` (WebAudio click).
+- `lib/lessons.ts` (76 key sets, 8 parts), `lib/words.ts` (es/en lists, punctuation, `stripAccents`, `cleanText` for pasted text), `lib/keymap.ts` (US ANSI keys, fingers, shift and dead-key chords; ñ lights only N, typed with AltGr), `lib/storage.ts` (settings incl. `accents` and `customText` + best ppm in localStorage, URL `?e=N` / `?modo=texto` / `?modo=propio`), `lib/sound.ts` (WebAudio click).
 - `components/App.tsx` picks start screen (`Home`) or `Game`; sizes derive from `--u` (`.stage` inside a `.fit` size container, globals.css).
-- `components/useTypingGame.ts` owns state; `Game.tsx` wires a hidden input; `TypingText`, `Keyboard`, `Hands`, `Results`, `TopBar`, `LessonGrid` are presentational.
+- `components/useTypingGame.ts` owns state; `Game.tsx` wires a hidden input; `TypingText`, `Keyboard`, `Hands`, `Results`, `TopBar`, `LessonGrid`, `CustomTextDialog` are presentational.
 
 ## Conventions
 

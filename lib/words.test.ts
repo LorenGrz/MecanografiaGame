@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateText, WORDS } from "./words";
+import { cleanText, generateText, stripAccents, WORDS } from "./words";
 
 describe("words", () => {
   it("should have about 200 unique lowercase words when loaded", () => {
@@ -21,5 +21,17 @@ describe("words", () => {
     expect(text).toMatch(/\.$/);
     for (const sentence of text.split(". ").slice(1))
       expect(sentence).toMatch(/^[A-Z]/);
+  });
+
+  it("should drop accents, diaeresis and the ñ tilde when stripping accents", () => {
+    expect(stripAccents("Año más pingüino, Ñandú")).toBe(
+      "Ano mas pinguino, Nandu",
+    );
+  });
+
+  it("should turn pasted text into typeable chars when cleaning it", () => {
+    expect(cleanText("  “Hola”\n\tmundo—¡sí!…  ")).toBe('"Hola" mundo-sí!...');
+    expect(cleanText("l’été à Çà 😀 año")).toBe("l'été a Ca año");
+    expect(cleanText("😀\n")).toBe("");
   });
 });

@@ -11,18 +11,22 @@ import { fingerOf, type Finger, keysToPress } from "@/lib/keymap";
 import { generateLesson, LESSONS } from "@/lib/lessons";
 import { applyUrl, load, save, type Settings, urlFor } from "@/lib/storage";
 import { playClick } from "@/lib/sound";
-import { generateText } from "@/lib/words";
+import { generateText, stripAccents } from "@/lib/words";
 
 // Enough words that nobody runs out before the clock does.
 const TIMED_WORDS = 200;
 
 function makeTarget(s: Settings): string {
   if (s.mode === "lessons") return generateLesson(LESSONS[s.lesson] ?? "fj");
-  return generateText(
-    s.lang,
-    s.textKind === "time" ? TIMED_WORDS : s.amount,
-    s.punctuation,
-  );
+  const text =
+    s.mode === "custom"
+      ? s.customText
+      : generateText(
+          s.lang,
+          s.textKind === "time" ? TIMED_WORDS : s.amount,
+          s.punctuation,
+        );
+  return s.accents ? text : stripAccents(text);
 }
 
 const timeLimit = (s: Settings): number | null =>
