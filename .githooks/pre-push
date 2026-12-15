@@ -8,7 +8,7 @@ set -uo pipefail
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/dev" ] || [ "$remote_ref" = "refs/heads/main" ]; then
-    echo "pre-push: refusing to push to $remote_ref directly. Use scripts/gh-flow.sh pr/merge (or release for main), or SKIP_BRANCH_GUARD=1 if this is intentional." >&2
+    echo "pre-push: refusing to push to $remote_ref directly. Open a PR to main instead, or SKIP_BRANCH_GUARD=1 if this is intentional." >&2
     exit 1
   fi
 done

@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MecanografiaGame
 
-## Getting Started
+Minimal typing trainer for the **US-International** keyboard, in Spanish. Play it at
+https://lorengrz.github.io/MecanografiaGame/
 
-First, run the development server:
+- **Lecciones**: 76 exercises in 8 parts that introduce the keyboard row by row (home, top, bottom,
+  numbers, review). Each try generates new random text from the lesson's keys.
+- **Texto**: Monkeytype-style mode with common Spanish or English words, by time (15/30/60 s) or by
+  word count (10/25/50), with optional punctuation. Spanish uses accents and ñ via dead keys.
+- A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
+  and the hands show which finger to use. Results: ppm, accuracy, errors, time.
+- `enter` next, `tab` repeat/restart, `ctrl+backspace` deletes a word, `esc` moves to the options.
+
+## Stack
+
+Next.js 16 (App Router, static export), React 19, TypeScript, Tailwind CSS v4, Vitest + Testing
+Library, pnpm, GitHub Actions → GitHub Pages.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000/MecanografiaGame
+pnpm test       # Vitest 5 needs Node 22
+pnpm lint && pnpm typecheck && pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture decisions
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Pure logic in `lib/` (engine, lessons, words, keymap, storage), tested without React; UI in
+  `components/`, with one hook (`useTypingGame`) owning the state.
+- Client-only game: progress lives in localStorage, no backend (ADR 0003, 0006).
+- Own word lists instead of Monkeytype's (GPL).
+- Light git flow: PRs to `main`, every merge deploys (ADR 0008).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Lessons learned
 
-## Learn More
+- `cacheComponents` (create-next-app default in Next 16) is incompatible with `output: "export"`.
+- A hidden `<input>` plus `input`/`compositionend` events handles dead keys (á, ñ) without
+  decoding key codes.
 
-To learn more about Next.js, take a look at the following resources:
+## Next steps
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Mobile support (on-screen input).
+- Per-key error stats to suggest which lesson to repeat.

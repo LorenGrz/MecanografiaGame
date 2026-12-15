@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Hands } from "./Hands";
+import { Keyboard } from "./Keyboard";
+import { LessonGrid } from "./LessonGrid";
+import { Results } from "./Results";
+import { TopBar } from "./TopBar";
+import { TypingText } from "./TypingText";
+import { useTypingGame } from "./useTypingGame";
+
+type KeyLike = Pick<
+  KeyboardEvent,
+  "key" | "code" | "ctrlKey" | "altKey" | "preventDefault"
+>;
+
+export function Game() {
+  const game = useTypingGame();
+  const field = useRef<HTMLInputElement>(null);
+  const [blurred, setBlurred] = useState(false);
+  const [picking, setPicking] = useState(false);
+
+  // Latest key handler for the window listener below, which subscribes once.
+  const handleKeyRef = useRef<(e: KeyLike) => void>(() => undefined);
+  useEffect(() => {
+    handleKeyRef.current = handleKey;
+  });
+
+  // Typing anywhere goes to the game (like Monkeytype). Tab, Enter and Space keep working on buttons,
+  // and nothing is stolen while the lesson grid is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        document.querySelector("dialog[open]") ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      )
+        return;
+      const typing =
+        e.key.length === 1 || e.key === "Backspace" || e.key === "Dead";
+      const onButton = document.activeElement instanceof HTMLButtonElement;
+      if (!typing || (onButton && e.key === " ")) return;
+      if (document.activeElement === field.current) return;
+      field.current?.focus();
+      // This keydown already went to another element: chars still arrive through `input`,
+      // but Backspace and dead keys must be handled here.
+      if (e.key === "Backspace" || e.key === "Dead") handleKeyRef.current(e);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  function flush(el: HTMLInputElement) {
+    const text = el.value;
+    el.value = "";
+    if (text) game.input(text);
+  }
+
+  function handleKey(e: KeyLike) {
+    if (e.key === "Escape") {
+      // Keyboard way out of the text field, to the options.
+      document.querySelector<HTMLButtonElement>("header button")?.focus();
+      return;
+    }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      game.restart();
+      return;
+    }
+    if (game.finished) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        game.next();
+      }
+      return;
+    }
+    game.keyDown(e.code, e.key === "Dead");
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      game.erase(e.ctrlKey || e.altKey);
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-[1100px] flex-col items-center gap-6 px-8 py-6">
+      <TopBar
+        settings={game.settings}
+        onChange={(patch) => {
+          game.update(patch);
+          field.current?.focus();
+        }}
+        onOpenLessons={() => setPicking(true)}
+      />
+
+      <input
+        ref={field}
+        id="typing"
+        aria-label="escribí el texto"
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        className="pointer-events-none absolute size-0 opacity-0"
+        onKeyDown={(e) => handleKey(e)}
+        onKeyUp={game.keyUp}
+        onInput={(e) => {
+          if (!(e.nativeEvent as InputEvent).isComposing)
+            flush(e.currentTarget);
+        }}
+        onCompositionEnd={(e) => flush(e.currentTarget)}
+        onFocus={() => setBlurred(false)}
+        onBlur={() => {
+          setBlurred(true);
+          game.keyUp();
+        }}
+      />
+
+      <section className="flex w-full max-w-[900px] flex-1 flex-col justify-center gap-3">
+        {game.result ? (
+          <Results
+            stats={game.result}
+            best={game.bestBefore}
+            onNext={() => {
+              game.next();
+              field.current?.focus();
+            }}
+            onRepeat={() => {
+              game.restart();
+              field.current?.focus();
+            }}
+          />
+        ) : (
+          <>
+            <div className="flex h-8 items-end text-2xl text-accent">
+              {game.secondsLeft !== null &&
+                game.session.startedAt !== null &&
+                game.secondsLeft}
+            </div>
+            <label
+              htmlFor="typing"
+              className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
+                blurred ? "opacity-40 blur-[3px]" : ""
+              }`}
+            >
+              <TypingText
+                target={game.session.target}
+                typed={game.session.typed}
+                typing={game.session.startedAt !== null}
+              />
+            </label>
+            <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
+              <div
+                className="h-full bg-accent transition-[width] duration-150 ease-out"
+                style={{ width: `${game.progress * 100}%` }}
+              />
+            </div>
+          </>
+        )}
+      </section>
+
+      <div className="flex flex-col items-center gap-6 pb-4">
+        <Keyboard next={game.nextKeys} down={game.down} wrong={game.wrong} />
+        <Hands active={game.fingers} />
+      </div>
+
+      {picking && (
+        <LessonGrid
+          current={game.settings.lesson}
+          best={game.best}
+          onPick={(lesson) => {
+            game.update({ mode: "lessons", lesson });
+            setPicking(false);
+            field.current?.focus();
+          }}
+          onClose={() => {
+            setPicking(false);
+            field.current?.focus();
+          }}
+        />
+      )}
+    </main>
+  );
+}

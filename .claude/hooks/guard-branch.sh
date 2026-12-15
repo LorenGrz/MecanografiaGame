@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) hook: block `git commit` and `git push` against dev/main
-# directly. Everything else is allowed silently. Branch work must go through
-# scripts/gh-flow.sh so issues/PRs/CI stay wired up.
+# directly. Everything else is allowed silently. Branch work goes through a
+# PR to main so CI runs before the deploy.
 set -uo pipefail
 
 input="$(cat)"
@@ -10,7 +10,7 @@ cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
 [ -z "$cmd" ] && exit 0
 [ -z "$cwd" ] && cwd="$(pwd)"
 
-REASON='Direct commits/pushes to dev or main are blocked. Use scripts/gh-flow.sh start|pr|merge (or release for main) instead.'
+REASON='Direct commits/pushes to dev or main are blocked. Work on a feat|fix|refactor branch and open a PR to main (AGENTS.md How we work).'
 
 deny() {
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"

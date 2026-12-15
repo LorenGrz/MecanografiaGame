@@ -12,7 +12,7 @@ Last updated: 2026-12-15
 
 <!-- One or two sentences: what's built/working right now, and what isn't yet. -->
 
-Freshly scaffolded, nothing built yet.
+Game complete: 76 lessons, text mode (es/en, time/words, punctuation), results, lesson grid, sound, deploy to Pages.
 
 ## Active plan
 
