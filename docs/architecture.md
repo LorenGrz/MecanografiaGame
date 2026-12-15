@@ -11,7 +11,7 @@ URL has `?e=N` / `?modo=texto` or a choice is made. All logic runs in the browse
 - `lib/engine.ts`: typing session as pure functions (`typeChar`, `backspace`, `finish`, `stats`).
 - `lib/lessons.ts`: the 76 lesson key sets, `PART_STARTS`, `generateLesson`.
 - `lib/words.ts`: es/en word lists, `generateText` (optional punctuation).
-- `lib/keymap.ts`: US ANSI rows, finger per key, `chordsFor(char)` (shift on the opposite hand, US-Intl dead keys).
+- `lib/keymap.ts`: US ANSI rows, finger per key, `chordsFor(char)` (shift on the opposite hand, US-Intl dead keys; ñ lights only N, typed with AltGr).
 - `lib/storage.ts`: settings and best ppm in localStorage (validated on read), URL `?e=N` / `?modo=texto`.
 - `lib/sound.ts`: synthesized key click (WebAudio).
 - `components/App.tsx`: start screen vs game; `Home.tsx` is the start screen.

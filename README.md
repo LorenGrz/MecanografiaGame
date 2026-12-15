@@ -6,7 +6,8 @@ https://lorengrz.github.io/MecanografiaGame/
 - **Lecciones**: 76 exercises in 8 parts that introduce the keyboard row by row (home, top, bottom,
   numbers, review). Each try generates new random text from the lesson's keys.
 - **Texto**: Monkeytype-style mode with common Spanish or English words, by time (15/30/60 s) or by
-  word count (10/25/50), with optional punctuation. Spanish uses accents and ñ via dead keys.
+  word count (10/25/50), with optional punctuation. Spanish uses accents via dead keys (the keyboard lights `'` then the vowel) and ñ via
+  AltGr + n (it lights only the N).
 - A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
   and the hands show which finger to use. Results: ppm, accuracy, errors, time.
 - A clean link opens a start screen (lecciones / texto, showing the lesson to continue); `?e=N` and

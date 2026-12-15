@@ -22,8 +22,13 @@ describe("keymap", () => {
     expect(chordsFor("A")).toEqual([["ShiftRight", "KeyA"]]);
     expect(chordsFor("P")).toEqual([["ShiftLeft", "KeyP"]]);
     expect(chordsFor("á")).toEqual([["Quote"], ["KeyA"]]);
-    expect(chordsFor("ñ")).toEqual([["ShiftRight", "Backquote"], ["KeyN"]]);
     expect(chordsFor("É")).toEqual([["Quote"], ["ShiftRight", "KeyE"]]);
+  });
+
+  it("should light only the N when the char is ñ", () => {
+    expect(chordsFor("ñ")).toEqual([["KeyN"]]);
+    expect(chordsFor("Ñ")).toEqual([["ShiftLeft", "KeyN"]]);
+    expect(keysToPress("año", "a", true)).toEqual(["KeyN"]);
   });
 
   it("should ask for backspace when the typed text has a mistake", () => {
