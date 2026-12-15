@@ -32,20 +32,13 @@ body {
 }
 
 /* One unit sizes the keyboard, hands, text and gaps: the smaller of what the width and the
-   height allow, so the whole game always fits on screen without scrolling. */
-.stage {
-  --chrome: 90px; /* page padding + a one-row top bar */
-  --u: clamp(
-    24px,
-    min(calc((100vw - 64px) / 17), calc((100dvh - var(--chrome)) / 12)),
-    64px
-  );
+   height of the free area allow (a size container, so a top bar of any height is accounted for).
+   The game is about 17u wide and 11.6u tall, so it always fits without scrolling. */
+.fit {
+  container-type: size;
 }
-/* Below this width the text-mode options wrap to a second row. */
-@media (max-width: 900px) {
-  .stage {
-    --chrome: 136px;
-  }
+.stage {
+  --u: clamp(24px, min(calc(100cqw / 17), calc(100cqh / 11.6)), 64px);
 }
 
 /* One entrance: the screen fades and rises in when it appears. */

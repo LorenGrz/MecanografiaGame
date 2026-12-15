@@ -30,34 +30,36 @@ export function Home({ resume, onStart }: Props) {
     { mode: "text", label: "texto", hint: null },
   ];
   return (
-    <main className="stage flex min-h-dvh flex-col items-center justify-center gap-[calc(var(--u)*1.2)] px-8">
-      <h1 className="enter text-[calc(var(--u)*1.1)] font-bold tracking-tight text-ink">
-        <Wordmark />
-      </h1>
-      <div className="flex gap-[calc(var(--u)*0.4)]">
-        {choices.map((c, i) => (
-          <button
-            key={c.mode}
-            type="button"
-            data-mode={c.mode}
-            ref={(el) => {
-              if (i === 0) el?.focus();
-            }}
-            onClick={() => onStart(c.mode)}
-            onKeyDown={moveFocus}
-            className="keycap enter flex w-[calc(var(--u)*4.2)] flex-col items-center justify-center gap-1 !h-[calc(var(--u)*2.2)]"
-            style={{ animationDelay: `${120 + i * 90}ms` }}
-          >
-            <span className="text-[calc(var(--u)*0.42)] text-ink">
-              {c.label}
-            </span>
-            {c.hint && (
-              <span className="text-[max(12px,calc(var(--u)*0.24))] text-ink/60">
-                {c.hint}
+    <main className="fit h-dvh px-8">
+      <div className="stage flex h-full flex-col items-center justify-center gap-[calc(var(--u)*1.2)]">
+        <h1 className="enter text-[calc(var(--u)*1.1)] font-bold tracking-tight text-ink">
+          <Wordmark />
+        </h1>
+        <div className="flex gap-[calc(var(--u)*0.4)]">
+          {choices.map((c, i) => (
+            <button
+              key={c.mode}
+              type="button"
+              data-mode={c.mode}
+              ref={(el) => {
+                if (i === 0) el?.focus();
+              }}
+              onClick={() => onStart(c.mode)}
+              onKeyDown={moveFocus}
+              className="keycap enter flex w-[calc(var(--u)*4.2)] flex-col items-center justify-center gap-1 !h-[calc(var(--u)*2.2)]"
+              style={{ animationDelay: `${120 + i * 90}ms` }}
+            >
+              <span className="text-[calc(var(--u)*0.42)] text-ink">
+                {c.label}
               </span>
-            )}
-          </button>
-        ))}
+              {c.hint && (
+                <span className="text-[max(12px,calc(var(--u)*0.24))] text-ink/60">
+                  {c.hint}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
     </main>
   );

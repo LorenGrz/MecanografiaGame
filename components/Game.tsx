@@ -83,7 +83,7 @@ export function Game({ onHome }: { onHome: () => void }) {
   }
 
   return (
-    <main className="stage enter mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col items-center gap-[calc(var(--u)*0.4)] px-8 py-6">
+    <main className="enter mx-auto flex h-dvh w-full max-w-[1200px] flex-col items-center gap-4 px-8 py-6">
       <TopBar
         settings={game.settings}
         onChange={(patch) => {
@@ -117,52 +117,60 @@ export function Game({ onHome }: { onHome: () => void }) {
         }}
       />
 
-      <section className="flex w-full max-w-[calc(var(--u)*16.7)] flex-1 flex-col justify-center gap-[calc(var(--u)*0.2)]">
-        {game.result ? (
-          <Results
-            stats={game.result}
-            best={game.bestBefore}
-            onNext={() => {
-              game.next();
-              field.current?.focus();
-            }}
-            onRepeat={() => {
-              game.restart();
-              field.current?.focus();
-            }}
-          />
-        ) : (
-          <>
-            <div className="flex h-[calc(var(--u)*0.5)] items-end text-[calc(var(--u)*0.4)] leading-none text-accent">
-              {game.secondsLeft !== null &&
-                game.session.startedAt !== null &&
-                game.secondsLeft}
-            </div>
-            <label
-              htmlFor="typing"
-              className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
-                blurred ? "opacity-40 blur-[3px]" : ""
-              }`}
-            >
-              <TypingText
-                target={game.session.target}
-                typed={game.session.typed}
-                typing={game.session.startedAt !== null}
+      <div className="fit min-h-0 w-full flex-1">
+        <div className="stage flex h-full flex-col items-center gap-[calc(var(--u)*0.4)]">
+          <section className="flex w-full max-w-[calc(var(--u)*16.7)] flex-1 flex-col justify-center gap-[calc(var(--u)*0.2)]">
+            {game.result ? (
+              <Results
+                stats={game.result}
+                best={game.bestBefore}
+                onNext={() => {
+                  game.next();
+                  field.current?.focus();
+                }}
+                onRepeat={() => {
+                  game.restart();
+                  field.current?.focus();
+                }}
               />
-            </label>
-            <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
-              <div
-                className="h-full bg-accent transition-[width] duration-150 ease-out"
-                style={{ width: `${game.progress * 100}%` }}
-              />
-            </div>
-          </>
-        )}
-      </section>
+            ) : (
+              <>
+                <div className="flex h-[calc(var(--u)*0.5)] items-end text-[calc(var(--u)*0.4)] leading-none text-accent">
+                  {game.secondsLeft !== null &&
+                    game.session.startedAt !== null &&
+                    game.secondsLeft}
+                </div>
+                <label
+                  htmlFor="typing"
+                  className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
+                    blurred ? "opacity-40 blur-[3px]" : ""
+                  }`}
+                >
+                  <TypingText
+                    target={game.session.target}
+                    typed={game.session.typed}
+                    typing={game.session.startedAt !== null}
+                  />
+                </label>
+                <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
+                  <div
+                    className="h-full bg-accent transition-[width] duration-150 ease-out"
+                    style={{ width: `${game.progress * 100}%` }}
+                  />
+                </div>
+              </>
+            )}
+          </section>
 
-      <div className="flex flex-col items-center gap-[calc(var(--u)*0.35)]">
-        <Keyboard next={game.nextKeys} down={game.down} wrong={game.wrong} />
-        <Hands active={game.fingers} />
+          <div className="flex flex-col items-center gap-[calc(var(--u)*0.35)]">
+            <Keyboard
+              next={game.nextKeys}
+              down={game.down}
+              wrong={game.wrong}
+            />
+            <Hands active={game.fingers} />
+          </div>
+        </div>
       </div>
 
       {picking && (
