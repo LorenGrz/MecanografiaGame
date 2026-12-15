@@ -7,7 +7,7 @@ import {
   stats,
   typeChar,
 } from "@/lib/engine";
-import { chordsFor, fingerOf, type Finger } from "@/lib/keymap";
+import { fingerOf, type Finger, keysToPress } from "@/lib/keymap";
 import { generateLesson, LESSONS } from "@/lib/lessons";
 import { applyUrl, load, save, type Settings, urlFor } from "@/lib/storage";
 import { playClick } from "@/lib/sound";
@@ -120,15 +120,10 @@ export function useTypingGame() {
     else restart();
   }
 
-  // What to press next: backspace while there is a mistake, else the chord(s) for the next char.
   const pos = session.typed.length;
-  const hasError = session.typed !== session.target.slice(0, pos);
-  const chords = chordsFor(session.target[pos] ?? "") ?? [];
   const nextKeys = finished
     ? []
-    : hasError
-      ? ["Backspace"]
-      : (chords[deadPending && chords.length > 1 ? 1 : 0] ?? []);
+    : keysToPress(session.target, session.typed, deadPending);
   const fingers = nextKeys
     .map(fingerOf)
     .filter((f): f is Finger => f !== undefined);

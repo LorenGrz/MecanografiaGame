@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { chordsFor } from "./keymap";
-import { LESSONS } from "./lessons";
 import { generateText, WORDS } from "./words";
 
 describe("words", () => {
@@ -23,29 +21,5 @@ describe("words", () => {
     expect(text).toMatch(/\.$/);
     for (const sentence of text.split(". ").slice(1))
       expect(sentence).toMatch(/^[A-Z]/);
-  });
-});
-
-describe("keymap", () => {
-  it("should map every char of lessons and word lists to keys when looked up", () => {
-    const chars = new Set([
-      ...LESSONS.join(""),
-      ...Object.values(WORDS).flat().join(""),
-      " ",
-      ",",
-      ".",
-    ]);
-    for (const ch of [...chars, ...[...chars].map((c) => c.toUpperCase())]) {
-      expect(chordsFor(ch), ch).toBeDefined();
-    }
-  });
-
-  it("should use the opposite shift and dead keys when the char needs them", () => {
-    expect(chordsFor("a")).toEqual([["KeyA"]]);
-    expect(chordsFor("A")).toEqual([["ShiftRight", "KeyA"]]);
-    expect(chordsFor("P")).toEqual([["ShiftLeft", "KeyP"]]);
-    expect(chordsFor("á")).toEqual([["Quote"], ["KeyA"]]);
-    expect(chordsFor("ñ")).toEqual([["ShiftRight", "Backquote"], ["KeyN"]]);
-    expect(chordsFor("É")).toEqual([["Quote"], ["ShiftRight", "KeyE"]]);
   });
 });

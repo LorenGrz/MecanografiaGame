@@ -14,7 +14,7 @@ const Kbd = ({ children }: { children: string }) => (
 );
 
 export function Results({ stats, best, onNext, onRepeat }: Props) {
-  const record = best !== undefined && stats.wpm >= best;
+  const record = best !== undefined && stats.wpm > best;
   return (
     <section
       aria-live="polite"
@@ -26,15 +26,21 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
         </span>
         <span className="text-xl text-sub">ppm</span>
       </p>
-      <dl className="grid grid-cols-3 gap-x-12 gap-y-1 text-center">
-        <dt className="text-sm text-sub">precisión</dt>
-        <dt className="text-sm text-sub">errores</dt>
-        <dt className="text-sm text-sub">tiempo</dt>
-        <dd className="text-2xl">{stats.accuracy}%</dd>
-        <dd className={`text-2xl ${stats.errors > 0 ? "text-error" : ""}`}>
-          {stats.errors}
-        </dd>
-        <dd className="text-2xl">{stats.seconds}s</dd>
+      <dl className="flex gap-12 text-center">
+        {[
+          { term: "precisión", value: `${stats.accuracy}%`, bad: false },
+          {
+            term: "errores",
+            value: String(stats.errors),
+            bad: stats.errors > 0,
+          },
+          { term: "tiempo", value: `${stats.seconds}s`, bad: false },
+        ].map(({ term, value, bad }) => (
+          <div key={term} className="flex flex-col gap-1">
+            <dt className="text-sm text-sub">{term}</dt>
+            <dd className={`text-2xl ${bad ? "text-error" : ""}`}>{value}</dd>
+          </div>
+        ))}
       </dl>
       {best !== undefined && (
         <p className="text-sm text-sub">

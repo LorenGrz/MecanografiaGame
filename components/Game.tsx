@@ -10,12 +10,13 @@ import { TypingText } from "./TypingText";
 import { useTypingGame } from "./useTypingGame";
 
 export function Game() {
-  const g = useTypingGame();
+  const game = useTypingGame();
   const field = useRef<HTMLInputElement>(null);
   const [blurred, setBlurred] = useState(false);
   const [picking, setPicking] = useState(false);
 
-  // Any key typed anywhere goes to the game (like Monkeytype), unless the lesson grid is open.
+  // Typing anywhere goes to the game (like Monkeytype). Tab, Enter and Space keep working on buttons,
+  // and nothing is stolen while the lesson grid is open.
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (
@@ -25,6 +26,10 @@ export function Game() {
         e.altKey
       )
         return;
+      const typing =
+        e.key.length === 1 || e.key === "Backspace" || e.key === "Dead";
+      const onButton = document.activeElement instanceof HTMLButtonElement;
+      if (!typing || (onButton && e.key === " ")) return;
       if (document.activeElement !== field.current) field.current?.focus();
     };
     window.addEventListener("keydown", onKey);
@@ -34,35 +39,40 @@ export function Game() {
   function flush(el: HTMLInputElement) {
     const text = el.value;
     el.value = "";
-    if (text) g.input(text);
+    if (text) game.input(text);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Tab") {
-      e.preventDefault();
-      g.restart();
+    if (e.key === "Escape") {
+      // Keyboard way out of the text field, to the options.
+      document.querySelector<HTMLButtonElement>("header button")?.focus();
       return;
     }
-    if (g.finished) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      game.restart();
+      return;
+    }
+    if (game.finished) {
       if (e.key === "Enter") {
         e.preventDefault();
-        g.next();
+        game.next();
       }
       return;
     }
-    g.keyDown(e.code, e.key === "Dead");
+    game.keyDown(e.code, e.key === "Dead");
     if (e.key === "Backspace") {
       e.preventDefault();
-      g.erase(e.ctrlKey || e.altKey);
+      game.erase(e.ctrlKey || e.altKey);
     }
   }
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[1100px] flex-col items-center gap-6 px-8 py-6">
       <TopBar
-        settings={g.settings}
+        settings={game.settings}
         onChange={(patch) => {
-          g.update(patch);
+          game.update(patch);
           field.current?.focus();
         }}
         onOpenLessons={() => setPicking(true)}
@@ -78,7 +88,7 @@ export function Game() {
         spellCheck={false}
         className="pointer-events-none absolute size-0 opacity-0"
         onKeyDown={onKeyDown}
-        onKeyUp={g.keyUp}
+        onKeyUp={game.keyUp}
         onInput={(e) => {
           if (!(e.nativeEvent as InputEvent).isComposing)
             flush(e.currentTarget);
@@ -87,30 +97,30 @@ export function Game() {
         onFocus={() => setBlurred(false)}
         onBlur={() => {
           setBlurred(true);
-          g.keyUp();
+          game.keyUp();
         }}
       />
 
       <section className="flex w-full max-w-[900px] flex-1 flex-col justify-center gap-3">
-        {g.result ? (
+        {game.result ? (
           <Results
-            stats={g.result}
-            best={g.bestBefore}
+            stats={game.result}
+            best={game.bestBefore}
             onNext={() => {
-              g.next();
+              game.next();
               field.current?.focus();
             }}
             onRepeat={() => {
-              g.restart();
+              game.restart();
               field.current?.focus();
             }}
           />
         ) : (
           <>
             <div className="flex h-8 items-end text-2xl text-accent">
-              {g.secondsLeft !== null &&
-                g.session.startedAt !== null &&
-                g.secondsLeft}
+              {game.secondsLeft !== null &&
+                game.session.startedAt !== null &&
+                game.secondsLeft}
             </div>
             <label
               htmlFor="typing"
@@ -119,15 +129,15 @@ export function Game() {
               }`}
             >
               <TypingText
-                target={g.session.target}
-                typed={g.session.typed}
-                typing={g.session.startedAt !== null}
+                target={game.session.target}
+                typed={game.session.typed}
+                typing={game.session.startedAt !== null}
               />
             </label>
             <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
               <div
                 className="h-full bg-accent transition-[width] duration-150 ease-out"
-                style={{ width: `${g.progress * 100}%` }}
+                style={{ width: `${game.progress * 100}%` }}
               />
             </div>
           </>
@@ -135,16 +145,16 @@ export function Game() {
       </section>
 
       <div className="flex flex-col items-center gap-6 pb-4">
-        <Keyboard next={g.nextKeys} down={g.down} wrong={g.wrong} />
-        <Hands active={g.fingers} />
+        <Keyboard next={game.nextKeys} down={game.down} wrong={game.wrong} />
+        <Hands active={game.fingers} />
       </div>
 
       {picking && (
         <LessonGrid
-          current={g.settings.lesson}
-          best={g.best}
+          current={game.settings.lesson}
+          best={game.best}
           onPick={(lesson) => {
-            g.update({ mode: "lessons", lesson });
+            game.update({ mode: "lessons", lesson });
             setPicking(false);
             field.current?.focus();
           }}

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { backspace, createSession, isDone, stats, typeChar } from "./engine";
+import {
+  backspace,
+  createSession,
+  finish,
+  isDone,
+  stats,
+  typeChar,
+} from "./engine";
 
 const typeAll = (target: string, text: string, start = 0) =>
   [...text].reduce(
@@ -53,5 +60,14 @@ describe("engine", () => {
     const s = typeChar(createSession("ab"), "a", 5000);
     expect(s.startedAt).toBe(5000);
     expect(stats(createSession("ab"), 9000).wpm).toBe(0);
+  });
+});
+
+describe("timed sessions", () => {
+  it("should stop the clock where it stands when finished early", () => {
+    const s = finish(typeChar(createSession("abcde"), "a", 0), 15000);
+    expect(s.finishedAt).toBe(15000);
+    expect(stats(s, 99999).seconds).toBe(15);
+    expect(finish(s, 20000)).toBe(s);
   });
 });

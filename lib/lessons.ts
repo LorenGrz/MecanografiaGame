@@ -54,7 +54,7 @@ export const LESSONS: readonly string[] = [
   "bfghjmnv",
   ";adfjkls",
   ",./cmvxz",
-  ",.;acdfjklmsvxz",
+  ",./;acdfjklmsvxz",
   "bfghjmnv",
   HOME + BOTTOM,
   // 6 · por dedos
@@ -62,7 +62,7 @@ export const LESSONS: readonly string[] = [
   "bghnty",
   "bfghjmnrtuvy",
   ",cdeik",
-  ",cdefijkmru",
+  ",cdefijkmruv",
   ",bcdefghijkmnrtuvy",
   ".loswx",
   "/;apqz",

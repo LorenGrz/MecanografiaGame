@@ -135,3 +135,17 @@ export function chordsFor(ch: string): string[][] | undefined {
   const second = DIRECT.get(lower === ch ? base : base.toUpperCase());
   return first && second ? [first, second] : undefined;
 }
+
+/**
+ * Keys to light up next: Backspace while the typed text has a mistake, else the chord for the
+ * next char (its second chord once the dead key of an accent was pressed).
+ */
+export function keysToPress(
+  target: string,
+  typed: string,
+  deadPending: boolean,
+): string[] {
+  if (typed !== target.slice(0, typed.length)) return ["Backspace"];
+  const chords = chordsFor(target[typed.length] ?? "") ?? [];
+  return chords[deadPending && chords.length > 1 ? 1 : 0] ?? [];
+}
