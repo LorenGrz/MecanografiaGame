@@ -237,6 +237,40 @@ describe("Game", () => {
     expect(document.activeElement).toBe(field());
   });
 
+  describe("Enter at the end of a line", () => {
+    // jsdom has no layout: every char after the first space sits on a second line 30px down.
+    const wrapAfter = (space: number) =>
+      vi
+        .spyOn(HTMLElement.prototype, "offsetTop", "get")
+        .mockImplementation(function (this: HTMLElement) {
+          return Number(this.dataset.i ?? -1) > space ? 30 : 0;
+        });
+
+    it("should type the space when the next char is the space that ends the line", () => {
+      const { container } = render(<Game onHome={vi.fn()} />);
+      const text = target(container);
+      const space = text.indexOf(" ");
+      wrapAfter(space);
+      type(text.slice(0, space));
+      fireEvent.keyDown(field(), { key: "Enter", code: "Enter" });
+      expect(
+        container.querySelector(`[data-i="${space}"]`)?.className,
+      ).toContain("text-ink");
+    });
+
+    it("should do nothing when the next space does not end the line", () => {
+      const { container } = render(<Game onHome={vi.fn()} />);
+      const text = target(container);
+      const space = text.indexOf(" ");
+      wrapAfter(text.length);
+      type(text.slice(0, space));
+      fireEvent.keyDown(field(), { key: "Enter", code: "Enter" });
+      expect(
+        container.querySelector(`[data-i="${space}"]`)?.className,
+      ).toContain("text-sub");
+    });
+  });
+
   it("should play a click per key only when the sound is on", () => {
     const { container, unmount } = render(<Game onHome={vi.fn()} />);
     type(target(container).slice(0, 2));

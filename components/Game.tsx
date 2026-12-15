@@ -7,7 +7,7 @@ import { CustomTextDialog } from "./CustomTextDialog";
 import { LessonGrid } from "./LessonGrid";
 import { Results } from "./Results";
 import { TopBar } from "./TopBar";
-import { TypingText } from "./TypingText";
+import { endsLine, TypingText } from "./TypingText";
 import { useTypingGame } from "./useTypingGame";
 
 type KeyLike = Pick<
@@ -24,6 +24,7 @@ type Props = {
 export function Game({ onHome, askText = false }: Props) {
   const game = useTypingGame();
   const field = useRef<HTMLInputElement>(null);
+  const text = useRef<HTMLLabelElement>(null);
   const [blurred, setBlurred] = useState(false);
   const [picking, setPicking] = useState(false);
   const [writing, setWriting] = useState(askText);
@@ -90,6 +91,16 @@ export function Game({ onHome, askText = false }: Props) {
       return;
     }
     game.keyDown(e.code, e.key === "Dead");
+    // Enter also types the space that ends a line, like Monkeytype.
+    if (
+      e.key === "Enter" &&
+      text.current &&
+      endsLine(text.current, game.session.typed.length)
+    ) {
+      e.preventDefault();
+      game.input(" ");
+      return;
+    }
     if (e.key === "Backspace") {
       e.preventDefault();
       game.erase(e.ctrlKey || e.altKey);
@@ -156,6 +167,7 @@ export function Game({ onHome, askText = false }: Props) {
                     game.secondsLeft}
                 </div>
                 <label
+                  ref={text}
                   htmlFor="typing"
                   className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
                     blurred ? "opacity-40 blur-[3px]" : ""

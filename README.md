@@ -18,6 +18,7 @@ https://lorengrz.github.io/MecanografiaGame/
   `?modo=texto` go straight to the game, and the name at the top goes back to the start screen.
 - Everything scales from one size unit (the smaller of what the width and height allow), so the
   keyboard and hands always fit, half-screen windows included.
+- Like Monkeytype, each line ends with its space; at the end of a line `enter` also types that space.
 - `enter` next, `tab` repeat/restart, `ctrl+backspace` deletes a word, `esc` moves to the options.
 
 ## Stack

@@ -8,6 +8,18 @@ type Props = {
 
 const LINES = 3;
 
+/** True when char `i` is a space and the char after it was laid out on the next line. */
+export function endsLine(root: ParentNode, i: number): boolean {
+  const at = (n: number) => root.querySelector<HTMLElement>(`[data-i="${n}"]`);
+  const space = at(i);
+  const next = at(i + 1);
+  return (
+    space?.textContent === " " &&
+    next !== null &&
+    next.offsetTop > space.offsetTop
+  );
+}
+
 /** Monkeytype-style text: typed chars light up, wrong ones turn red, a smooth caret, three lines that scroll. */
 export function TypingText({ target, typed, typing }: Props) {
   const inner = useRef<HTMLDivElement>(null);
@@ -31,13 +43,14 @@ export function TypingText({ target, typed, typing }: Props) {
     box.style.transform = `translateY(${-Math.max(0, y - line)}px)`;
   }, [typed, target]);
 
-  // Each space opens the word after it, so a line that wraps starts with its space, in view.
+  // Each space closes the word before it (like Monkeytype): a line ends with its space and the next
+  // one starts at the margin with a letter.
   const words: { start: number; text: string }[] = [];
   let start = 0;
-  for (let i = 1; i <= target.length; i++) {
-    if (i === target.length || target[i] === " ") {
-      words.push({ start, text: target.slice(start, i) });
-      start = i;
+  for (let i = 0; i < target.length; i++) {
+    if (target[i] === " " || i === target.length - 1) {
+      words.push({ start, text: target.slice(start, i + 1) });
+      start = i + 1;
     }
   }
 
