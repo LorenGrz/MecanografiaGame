@@ -44,6 +44,10 @@ export function backspace(s: Session): Session {
   return { ...s, typed: s.typed.slice(0, -1) };
 }
 
+/** Ends a timed session where it stands. */
+export const finish = (s: Session, at: number): Session =>
+  s.finishedAt === null ? { ...s, finishedAt: at } : s;
+
 export const correctChars = (s: Session): number =>
   [...s.typed].filter((ch, i) => ch === s.target[i]).length;
 

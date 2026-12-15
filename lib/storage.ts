@@ -1,0 +1,107 @@
+import type { Lang } from "./words";
+import { LESSONS } from "./lessons";
+
+export type Mode = "lessons" | "text";
+export type TextKind = "time" | "words";
+
+export type Settings = {
+  mode: Mode;
+  lesson: number;
+  lang: Lang;
+  textKind: TextKind;
+  amount: number;
+  punctuation: boolean;
+  sound: boolean;
+};
+
+/** Best wpm per lesson index; a lesson with an entry counts as completed. */
+export type Best = Record<number, number>;
+
+export const AMOUNTS: Record<TextKind, readonly number[]> = {
+  time: [15, 30, 60],
+  words: [10, 25, 50],
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  mode: "lessons",
+  lesson: 0,
+  lang: "es",
+  textKind: "words",
+  amount: 25,
+  punctuation: false,
+  sound: true,
+};
+
+const KEY = "mecanografia:v1";
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null;
+
+const isLesson = (v: unknown): v is number =>
+  Number.isInteger(v) && (v as number) >= 0 && (v as number) < LESSONS.length;
+
+/** Narrows whatever is in storage (or the URL) to valid settings; anything unknown falls back to the default. */
+export function parseSettings(raw: unknown): Settings {
+  const r = isRecord(raw) ? raw : {};
+  const d = DEFAULT_SETTINGS;
+  const textKind =
+    r.textKind === "time" || r.textKind === "words" ? r.textKind : d.textKind;
+  const amount =
+    typeof r.amount === "number" && AMOUNTS[textKind].includes(r.amount)
+      ? r.amount
+      : textKind === "time"
+        ? 30
+        : 25;
+  return {
+    mode: r.mode === "text" || r.mode === "lessons" ? r.mode : d.mode,
+    lesson: isLesson(r.lesson) ? r.lesson : d.lesson,
+    lang: r.lang === "en" || r.lang === "es" ? r.lang : d.lang,
+    textKind,
+    amount,
+    punctuation:
+      typeof r.punctuation === "boolean" ? r.punctuation : d.punctuation,
+    sound: typeof r.sound === "boolean" ? r.sound : d.sound,
+  };
+}
+
+function parseBest(raw: unknown): Best {
+  if (!isRecord(raw)) return {};
+  const best: Best = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const i = Number(k);
+    if (isLesson(i) && typeof v === "number" && v >= 0) best[i] = v;
+  }
+  return best;
+}
+
+export function load(): { settings: Settings; best: Best } {
+  let raw: unknown = null;
+  try {
+    raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
+  } catch {
+    // corrupted storage: start fresh
+  }
+  const r = isRecord(raw) ? raw : {};
+  return { settings: parseSettings(r.settings), best: parseBest(r.best) };
+}
+
+export function save(settings: Settings, best: Best): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ settings, best }));
+  } catch {
+    // storage full or blocked: progress just isn't kept
+  }
+}
+
+/** `?e=23` opens lesson 23; `?modo=texto` opens the text mode. */
+export function applyUrl(settings: Settings, search: string): Settings {
+  const params = new URLSearchParams(search);
+  if (params.get("modo") === "texto") return { ...settings, mode: "text" };
+  const e = Number(params.get("e"));
+  return isLesson(e - 1)
+    ? { ...settings, mode: "lessons", lesson: e - 1 }
+    : settings;
+}
+
+export const urlFor = (s: Settings): string =>
+  s.mode === "text" ? "?modo=texto" : `?e=${s.lesson + 1}`;
