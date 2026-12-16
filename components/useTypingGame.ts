@@ -12,7 +12,12 @@ import { detectLayout, type LayoutId } from "@/lib/layouts";
 import { generateLesson, lessonKeys, LESSONS } from "@/lib/lessons";
 import { applyUrl, load, save, type Settings, urlFor } from "@/lib/storage";
 import { playClick } from "@/lib/sound";
-import { fitText, generateText, stripAccents } from "@/lib/words";
+import {
+  fitText,
+  generateSentences,
+  generateText,
+  stripAccents,
+} from "@/lib/words";
 
 // Enough words that nobody runs out before the clock does.
 const TIMED_WORDS = 200;
@@ -23,11 +28,16 @@ function makeTarget(s: Settings): string {
   const text =
     s.mode === "custom"
       ? s.customText
-      : generateText(
-          s.lang,
-          s.textKind === "time" ? TIMED_WORDS : s.amount,
-          s.punctuation,
-        );
+      : s.source === "sentences"
+        ? generateSentences(
+            s.lang,
+            s.textKind === "time" ? TIMED_WORDS : s.amount,
+          )
+        : generateText(
+            s.lang,
+            s.textKind === "time" ? TIMED_WORDS : s.amount,
+            s.punctuation,
+          );
   return fitText(s.accents ? text : stripAccents(text), s.layout);
 }
 

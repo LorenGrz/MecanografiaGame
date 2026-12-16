@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { chordsFor, keysToPress, rowsFor, sameKey } from "./keymap";
 import { detectLayout } from "./layouts";
+import { SENTENCES_EN } from "./sentences/en";
+import { SENTENCES_ES } from "./sentences/es";
 import { LESSONS } from "./lessons";
 import { WORDS } from "./words";
 
@@ -95,5 +97,16 @@ describe("keymap", () => {
       ),
     ).toBe("latam");
     expect(detectLayout(new Map([["Semicolon", ";"]]))).toBeUndefined();
+  });
+
+  it("should type every sentence char when the keyboard is spanish or the text english", () => {
+    const missing = (text: string, layout: "latam" | "es" | "us") =>
+      [...text].filter((ch) => !chordsFor(ch, layout));
+    for (const sentence of SENTENCES_ES) {
+      expect(missing(sentence, "latam"), sentence).toEqual([]);
+      expect(missing(sentence, "es"), sentence).toEqual([]);
+    }
+    for (const sentence of SENTENCES_EN)
+      expect(missing(sentence, "us"), sentence).toEqual([]);
   });
 });

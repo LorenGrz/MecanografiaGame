@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LayoutId } from "./layouts";
 import {
   fitText,
+  generateSentences,
   generateText,
   normalizeText,
   stripAccents,
@@ -58,5 +59,13 @@ describe("words", () => {
       "¿Cómo está el pingüino? ¡Año nuevo, Ça!",
     );
     expect(cleanText(text, "us")).toBe("Como esta el pinguino? Ano nuevo, Ca!");
+  });
+
+  it("should chain whole sentences until reaching the word count when generating sentences", () => {
+    let i = 0;
+    const rng = () => [0.1, 0.5, 0.9, 0.3][i++ % 4] ?? 0;
+    const text = generateSentences("es", 25, rng);
+    expect(text.split(" ").length).toBeGreaterThanOrEqual(25);
+    expect(text).toMatch(/[.?!]$/);
   });
 });
