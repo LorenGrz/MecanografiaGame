@@ -16,7 +16,7 @@ follow its hints. Loren asked for those two and plain US, keeping US-Internation
 ## Decision
 
 Each layout (`lib/layouts.ts`) is data: the base and shifted chars of the keys that differ from US,
-its dead keys (´ ¨) and its AltGr letters. `lib/keymap.ts` builds the labels and chords of every
+its dead keys (´ ¨), the marks that are dead keys (typed alone: the key, then space) and its AltGr letters. `lib/keymap.ts` builds the labels and chords of every
 layout from the same ANSI rows, fingers and widths. The on-screen keyboard keeps the ANSI shape for
 all four (no ISO extra key or tall Enter). Lessons keep their physical keys: a lesson written with US
 chars shows the same keys with the layout's chars (";" is "ñ"). Every text goes through

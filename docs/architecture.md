@@ -20,7 +20,7 @@ URL has `?e=N` / `?modo=texto` (or `?modo=propio` with a saved pasted text) or a
   ANSI keys: the chars that differ from US, dead keys (´ ¨) and AltGr letters; `detectLayout` reads
   Chrome's `navigator.keyboard.getLayoutMap()` (ADR 0009).
 - `lib/keymap.ts`: ANSI rows, finger per key, `rowsFor(layout)` (labels), `chordsFor(char, layout)`
-  (shift on the opposite hand, dead key then letter; ñ lights only N on US-Intl, typed with AltGr),
+  (shift on the opposite hand, dead key then letter, a dead-key mark typed alone is its key then space; ñ lights only N on US-Intl, typed with AltGr),
   `sameKey` (lessons keep their physical keys: ";" is "ñ" on Spanish keyboards).
 - `lib/storage.ts`: settings and best ppm in localStorage (validated on read), URL `?e=N` / `?modo=texto` /
   `?modo=propio`. The custom mode is only valid with a non-empty `customText`.
