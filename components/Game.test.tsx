@@ -30,6 +30,9 @@ const type = (text: string) => {
   }
 };
 
+const openOptions = () =>
+  fireEvent.click(screen.getByRole("button", { name: "opciones" }));
+
 describe("Game", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -123,6 +126,7 @@ describe("Game", () => {
   it("should save the mode, language and sound when the options change", () => {
     render(<Game onHome={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "texto" }));
+    openOptions();
     fireEvent.click(screen.getByRole("button", { name: "en" }));
     fireEvent.click(screen.getByRole("button", { name: "silenciar" }));
 
@@ -307,6 +311,7 @@ describe("Game", () => {
     store({ mode: "text" });
     window.history.replaceState(null, "", "/");
     render(<Game onHome={vi.fn()} />);
+    openOptions();
     fireEvent.click(screen.getByRole("button", { name: "tiempo" }));
     fireEvent.click(screen.getByRole("button", { name: "60" }));
     fireEvent.click(screen.getByRole("button", { name: "puntuación" }));
@@ -319,6 +324,7 @@ describe("Game", () => {
 
   it("should leave Space to a focused button and send letters to the text", () => {
     render(<Game onHome={vi.fn()} />);
+    openOptions();
     const sound = screen.getByRole("button", { name: "silenciar" });
     sound.focus();
     fireEvent.keyDown(sound, { key: " ", code: "Space" });
@@ -332,6 +338,7 @@ describe("Game", () => {
     const { container } = render(<Game onHome={vi.fn()} />);
     const text = target(container);
     type(text[0] === "f" ? "j" : "f");
+    openOptions();
     const sound = screen.getByRole("button", { name: "silenciar" });
     sound.focus();
 
@@ -346,6 +353,7 @@ describe("Game", () => {
     const { container } = render(<Game onHome={vi.fn()} />);
     const text = target(container);
     type(text.slice(0, 2));
+    openOptions();
     fireEvent.click(screen.getByRole("button", { name: "silenciar" }));
     expect(target(container)).toBe(text);
     expect(container.querySelector('[data-i="1"]')?.className).not.toContain(
@@ -356,6 +364,7 @@ describe("Game", () => {
   it("should keep the focus on the text when an option is clicked with the mouse", () => {
     render(<Game onHome={vi.fn()} />);
     field().focus();
+    openOptions();
     const sound = screen.getByRole("button", { name: "silenciar" });
     // A prevented mousedown is what stops the browser from moving the focus to the button.
     expect(fireEvent.mouseDown(sound)).toBe(false);
@@ -382,10 +391,12 @@ describe("Game", () => {
     afterEach(() => {
       Reflect.deleteProperty(navigator, "keyboard");
     });
-    const pressed = () =>
-      within(screen.getByRole("group", { name: "teclado" }))
+    const pressed = () => {
+      if (!screen.queryByRole("group", { name: "teclado" })) openOptions();
+      return within(screen.getByRole("group", { name: "teclado" }))
         .getAllByRole("button")
         .find((b) => b.getAttribute("aria-pressed") === "true")?.textContent;
+    };
 
     it("should pick and save the Spanish keyboard the browser reports when none was saved", async () => {
       fakeKeyboard("ñ");

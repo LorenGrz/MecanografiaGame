@@ -10,6 +10,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/storage";
 import { TopBar } from "./TopBar";
 
+const openOptions = () =>
+  fireEvent.click(screen.getByRole("button", { name: "opciones" }));
+
 describe("TopBar", () => {
   afterEach(cleanup);
 
@@ -40,6 +43,7 @@ describe("TopBar", () => {
         onHome={vi.fn()}
       />,
     );
+    openOptions();
     fireEvent.click(screen.getByRole("button", { name: "tiempo" }));
     fireEvent.click(screen.getByRole("button", { name: "puntuación" }));
     expect(onChange).toHaveBeenCalledWith({ textKind: "time", amount: 30 });
@@ -61,6 +65,7 @@ describe("TopBar", () => {
         onHome={vi.fn()}
       />,
     );
+    openOptions();
     for (const n of ["15", "30", "60"])
       expect(screen.getByRole("button", { name: n })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "25" })).toBeNull();
@@ -69,7 +74,8 @@ describe("TopBar", () => {
     ).toBe("true");
   });
 
-  const bar = (settings: Settings, onChange = vi.fn()) =>
+  /** The bar with its options panel open. */
+  const bar = (settings: Settings, onChange = vi.fn()) => {
     render(
       <TopBar
         settings={settings}
@@ -79,6 +85,8 @@ describe("TopBar", () => {
         onHome={vi.fn()}
       />,
     );
+    openOptions();
+  };
 
   it("should report accents off when the toggle is clicked in Spanish text", () => {
     const onChange = vi.fn();
@@ -153,5 +161,40 @@ describe("TopBar", () => {
   it("should hide the accents toggle when the keyboard is plain US", () => {
     bar({ ...DEFAULT_SETTINGS, mode: "text", layout: "us" });
     expect(screen.queryByRole("button", { name: "acentos y ñ" })).toBeNull();
+  });
+
+  it("should keep the secondary options closed until the options button opens them", () => {
+    render(
+      <TopBar
+        settings={{ ...DEFAULT_SETTINGS, mode: "text" }}
+        onChange={vi.fn()}
+        onOpenLessons={vi.fn()}
+        onOpenText={vi.fn()}
+        onHome={vi.fn()}
+      />,
+    );
+    const toggle = screen.getByRole("button", { name: "opciones" });
+    expect(screen.queryByRole("group", { name: "teclado" })).toBeNull();
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole("group", { name: "teclado" })).toBeTruthy();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("group", { name: "teclado" })).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("group", { name: "teclado" })).toBeNull();
+  });
+
+  it("should only offer keyboard and sound when the mode is lessons", () => {
+    bar(DEFAULT_SETTINGS);
+    const rows = screen
+      .getAllByRole("group")
+      .map((g) => g.getAttribute("aria-label"));
+    expect(rows).toEqual(["teclado", "sonido"]);
   });
 });

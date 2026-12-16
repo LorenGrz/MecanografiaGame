@@ -14,7 +14,8 @@ https://lorengrz.github.io/MecanografiaGame/
 - **Mi texto**: paste your own text and type it once through. It is cleaned to what the keyboard can
   type (typographic quotes and dashes become plain ones, line breaks become spaces, emojis go away),
   kept in the browser, and the accents toggle applies to it too; `?modo=propio` opens it.
-- **Teclado**: the top bar picks the keyboard; the on-screen keys, lessons (";" becomes "ñ") and
+- **Teclado**: the options button (top right, with language, text kind, amount, punctuation, accents
+  and sound) picks the keyboard; the on-screen keys, lessons (";" becomes "ñ") and
   hints follow it. Chrome guesses Latin American or Spain the first time. ¿ and ¡ stay only on those two.
 - A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
   and the hands show which finger to use. Results: ppm, accuracy, errors, time.
