@@ -194,6 +194,7 @@ export function Game({ onHome, askText = false }: Props) {
               next={game.nextKeys}
               down={game.down}
               wrong={game.wrong}
+              layout={game.settings.layout}
             />
             <Hands active={game.fingers} />
           </div>
@@ -203,6 +204,7 @@ export function Game({ onHome, askText = false }: Props) {
       {writing && (
         <CustomTextDialog
           text={game.settings.customText}
+          layout={game.settings.layout}
           onSave={(customText) => {
             game.update({ mode: "custom", customText });
             closeDialogs();
@@ -215,6 +217,7 @@ export function Game({ onHome, askText = false }: Props) {
         <LessonGrid
           current={game.settings.lesson}
           best={game.best}
+          layout={game.settings.layout}
           onPick={(lesson) => {
             game.update({ mode: "lessons", lesson });
             closeDialogs();

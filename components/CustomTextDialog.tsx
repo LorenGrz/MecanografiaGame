@@ -1,17 +1,20 @@
 import { useState } from "react";
-import { cleanText } from "@/lib/words";
+import type { LayoutId } from "@/lib/layouts";
+import { fitText, normalizeText } from "@/lib/words";
 import { Modal } from "./Modal";
 
 type Props = {
   /** The text saved before, to edit it. */
   text: string;
-  /** Gets the pasted text already cleaned, never empty. */
+  /** The keyboard it will be played on: the text must keep something it can type. */
+  layout: LayoutId;
+  /** Gets the pasted text tidied up, never empty on this keyboard. */
   onSave: (text: string) => void;
   onClose: () => void;
 };
 
 /** Modal to paste your own text; it is cleaned to what the keyboard can type. */
-export function CustomTextDialog({ text, onSave, onClose }: Props) {
+export function CustomTextDialog({ text, layout, onSave, onClose }: Props) {
   const [empty, setEmpty] = useState(false);
 
   return (
@@ -21,8 +24,8 @@ export function CustomTextDialog({ text, onSave, onClose }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           const raw = new FormData(e.currentTarget).get("text");
-          const clean = cleanText(typeof raw === "string" ? raw : "");
-          if (clean === "") setEmpty(true);
+          const clean = normalizeText(typeof raw === "string" ? raw : "");
+          if (fitText(clean, layout) === "") setEmpty(true);
           else onSave(clean);
         }}
       >

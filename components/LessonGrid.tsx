@@ -1,10 +1,12 @@
-import { LESSONS, PART_STARTS } from "@/lib/lessons";
+import type { LayoutId } from "@/lib/layouts";
+import { lessonKeys, LESSONS, PART_STARTS } from "@/lib/lessons";
 import type { Best } from "@/lib/storage";
 import { Modal } from "./Modal";
 
 type Props = {
   current: number;
   best: Best;
+  layout: LayoutId;
   onPick: (lesson: number) => void;
   onClose: () => void;
 };
@@ -21,7 +23,7 @@ const PARTS = [
 ];
 
 /** Modal grid of the 76 lessons by part; done ones are filled, the current one outlined. */
-export function LessonGrid({ current, best, onPick, onClose }: Props) {
+export function LessonGrid({ current, best, layout, onPick, onClose }: Props) {
   return (
     <Modal label="ejercicios" onClose={onClose}>
       <ol className="flex flex-col gap-5">
@@ -41,7 +43,7 @@ export function LessonGrid({ current, best, onPick, onClose }: Props) {
                     <button
                       key={i}
                       type="button"
-                      title={`${keys}${done ? ` · ${best[i]} ppm` : ""}`}
+                      title={`${lessonKeys(keys, layout)}${done ? ` · ${best[i]} ppm` : ""}`}
                       aria-label={`${i + 1}${done ? ", hecho" : ""}`}
                       aria-current={i === current || undefined}
                       onClick={() => onPick(i)}

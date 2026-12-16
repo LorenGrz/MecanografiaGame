@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chordsFor, keysToPress } from "./keymap";
+import { chordsFor, keysToPress, rowsFor, sameKey } from "./keymap";
+import { detectLayout } from "./layouts";
 import { LESSONS } from "./lessons";
 import { WORDS } from "./words";
 
@@ -40,5 +41,59 @@ describe("keymap", () => {
     expect(keysToPress("más", "m", true)).toEqual(["KeyA"]);
     expect(keysToPress("fj", "f", true)).toEqual(["KeyJ"]);
     expect(keysToPress("fj", "fj", false)).toEqual([]);
+  });
+
+  it("should use the Spanish keys when the layout is latam or es", () => {
+    expect(chordsFor("ñ", "latam")).toEqual([["Semicolon"]]);
+    expect(chordsFor("Ñ", "es")).toEqual([["ShiftLeft", "Semicolon"]]);
+    expect(chordsFor("á", "latam")).toEqual([["BracketLeft"], ["KeyA"]]);
+    expect(chordsFor("á", "es")).toEqual([["Quote"], ["KeyA"]]);
+    expect(chordsFor("ü", "latam")).toEqual([
+      ["ShiftLeft", "BracketLeft"],
+      ["KeyU"],
+    ]);
+    expect(chordsFor("¿", "latam")).toEqual([["Equal"]]);
+    expect(chordsFor("¿", "es")).toEqual([["ShiftLeft", "Equal"]]);
+    expect(chordsFor('"', "latam")).toEqual([["ShiftRight", "Digit2"]]);
+    expect(keysToPress("más", "m", false, "es")).toEqual(["Quote"]);
+  });
+
+  it("should have no accents, ñ or ¿ when the layout is plain US", () => {
+    for (const ch of ["á", "ñ", "ü", "¿", "¡"])
+      expect(chordsFor(ch, "us"), ch).toBeUndefined();
+    expect(chordsFor("¿", "us-intl")).toBeUndefined();
+  });
+
+  it("should label the keys with the layout's chars when drawing a keyboard", () => {
+    const labels = (layout: "latam" | "us-intl") =>
+      rowsFor(layout)
+        .flat()
+        .map((k) => k.label)
+        .join(" ");
+    expect(labels("latam")).toContain("ñ");
+    expect(labels("us-intl")).not.toContain("ñ");
+    expect(sameKey(";", "latam")).toBe("ñ");
+    expect(sameKey("/", "es")).toBe("-");
+    expect(sameKey("f", "es")).toBe("f");
+  });
+
+  it("should tell Spanish keyboards apart when the browser reports its key map", () => {
+    expect(
+      detectLayout(
+        new Map([
+          ["Semicolon", "ñ"],
+          ["Backslash", "ç"],
+        ]),
+      ),
+    ).toBe("es");
+    expect(
+      detectLayout(
+        new Map([
+          ["Semicolon", "ñ"],
+          ["Backslash", "}"],
+        ]),
+      ),
+    ).toBe("latam");
+    expect(detectLayout(new Map([["Semicolon", ";"]]))).toBeUndefined();
   });
 });

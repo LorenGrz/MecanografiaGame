@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { Wordmark } from "./Wordmark";
 import type { Lang } from "@/lib/words";
+import { LAYOUT_IDS, LAYOUTS } from "@/lib/layouts";
 import {
   AMOUNTS,
   hasCustomText,
   type Mode,
   type Settings,
+  type Source,
   type TextKind,
 } from "@/lib/storage";
 
@@ -41,8 +43,20 @@ function Option({
   );
 }
 
-const Group = ({ children }: { children: ReactNode }) => (
-  <div className="flex items-center">{children}</div>
+const Group = ({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label?: string;
+}) => (
+  <div
+    role={label ? "group" : undefined}
+    aria-label={label}
+    className="flex items-center"
+  >
+    {children}
+  </div>
 );
 
 const MODES: [Mode, string][] = [
@@ -51,6 +65,10 @@ const MODES: [Mode, string][] = [
   ["custom", "mi texto"],
 ];
 const LANGS: Lang[] = ["es", "en"];
+const SOURCES: [Source, string][] = [
+  ["words", "al azar"],
+  ["sentences", "frases"],
+];
 const KINDS: [TextKind, string][] = [
   ["time", "tiempo"],
   ["words", "palabras"],
@@ -64,7 +82,8 @@ export function TopBar({
   onHome,
 }: Props) {
   const s = settings;
-  const accents = (
+  // Plain US has no way to type them, so the text goes without.
+  const accents = s.layout !== "us" && (
     <Option
       on={s.accents}
       onClick={() => onChange({ accents: !s.accents })}
@@ -157,6 +176,17 @@ export function TopBar({
                 </Option>
               ))}
             </Group>
+            <Group label="texto">
+              {SOURCES.map(([src, name]) => (
+                <Option
+                  key={src}
+                  on={s.source === src}
+                  onClick={() => onChange({ source: src })}
+                >
+                  {name}
+                </Option>
+              ))}
+            </Group>
             <Group>
               {KINDS.map(([k, name]) => (
                 <Option
@@ -181,16 +211,30 @@ export function TopBar({
                 </Option>
               ))}
             </Group>
-            <Option
-              on={s.punctuation}
-              onClick={() => onChange({ punctuation: !s.punctuation })}
-              label="puntuación"
-            >
-              A.,
-            </Option>
+            {s.source === "words" && (
+              <Option
+                on={s.punctuation}
+                onClick={() => onChange({ punctuation: !s.punctuation })}
+                label="puntuación"
+              >
+                A.,
+              </Option>
+            )}
             {s.lang === "es" && accents}
           </>
         )}
+
+        <Group label="teclado">
+          {LAYOUT_IDS.map((id) => (
+            <Option
+              key={id}
+              on={s.layout === id}
+              onClick={() => onChange({ layout: id })}
+            >
+              {LAYOUTS[id].name}
+            </Option>
+          ))}
+        </Group>
 
         <Option
           on={s.sound}

@@ -54,8 +54,20 @@ describe("storage", () => {
     });
   });
 
-  it("should clean the stored pasted text when it has chars without a key", () => {
-    expect(parseSettings({ customText: " 😀 a\n b " }).customText).toBe("a b");
+  it("should tidy the stored pasted text but keep chars only some keyboards type", () => {
+    expect(parseSettings({ customText: " ¿Qué\n  tal? " }).customText).toBe(
+      "¿Qué tal?",
+    );
+  });
+
+  it("should keep a valid keyboard and text source and default the rest", () => {
+    expect(
+      parseSettings({ layout: "latam", source: "sentences" }),
+    ).toMatchObject({ layout: "latam", source: "sentences" });
+    expect(parseSettings({ layout: "dvorak", source: 1 })).toMatchObject({
+      layout: "us-intl",
+      source: "words",
+    });
   });
 
   it("should leave the custom mode when there is no text to play", () => {

@@ -1,4 +1,5 @@
 import { chordsFor } from "./keymap";
+import type { LayoutId } from "./layouts";
 
 export type Lang = "es" | "en";
 
@@ -84,17 +85,22 @@ const LOOKALIKES: [RegExp, string][] = [
   [/…/g, "..."],
 ];
 
-/**
- * Pasted text made typeable on US-International: typographic quotes and dashes become plain ones,
- * line breaks and runs of spaces become one space, accents with no key lose the accent (à → a),
- * and anything else without a key is dropped.
- */
-export function cleanText(raw: string): string {
+/** Pasted text tidied up: typographic quotes and dashes become plain ones, and line breaks and runs of spaces become one space. */
+export function normalizeText(raw: string): string {
   let text = raw.normalize("NFC");
   for (const [from, to] of LOOKALIKES) text = text.replace(from, to);
-  const typeable = [...text.replace(/\s+/g, " ")]
-    .map((ch) => (chordsFor(ch) ? ch : stripAccents(ch)))
-    .filter((ch) => ch.length === 1 && chordsFor(ch))
-    .join("");
-  return typeable.replace(/ +/g, " ").trim();
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Text made typeable on a layout: a char with no keys loses its accent (à → a on every layout,
+ * á → a on US) and is dropped if it still has none (¿ outside Spanish keyboards, emoji).
+ */
+export function fitText(text: string, layout: LayoutId): string {
+  return [...text]
+    .map((ch) => (chordsFor(ch, layout) ? ch : stripAccents(ch)))
+    .filter((ch) => ch.length === 1 && chordsFor(ch, layout))
+    .join("")
+    .replace(/ +/g, " ")
+    .trim();
 }

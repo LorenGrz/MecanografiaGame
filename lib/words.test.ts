@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, generateText, stripAccents, WORDS } from "./words";
+import type { LayoutId } from "./layouts";
+import {
+  fitText,
+  generateText,
+  normalizeText,
+  stripAccents,
+  WORDS,
+} from "./words";
+
+const cleanText = (raw: string, layout: LayoutId = "us-intl") =>
+  fitText(normalizeText(raw), layout);
 
 describe("words", () => {
   it("should have about 200 unique lowercase words when loaded", () => {
@@ -34,5 +44,19 @@ describe("words", () => {
     expect(cleanText("l’été à Çà 😀 año")).toBe("l'été a Ca año");
     expect(cleanText("😀\n")).toBe("");
     expect(cleanText("«a» `b` 1−2")).toBe('"a" `b` 1-2');
+  });
+
+  it("should keep only what each keyboard can type when fitting text to a layout", () => {
+    const text = "¿Cómo está el pingüino? ¡Año nuevo, Çà!";
+    expect(cleanText(text, "us-intl")).toBe(
+      "Cómo está el pingüino? Año nuevo, Ca!",
+    );
+    expect(cleanText(text, "latam")).toBe(
+      "¿Cómo está el pingüino? ¡Año nuevo, Ca!",
+    );
+    expect(cleanText(text, "es")).toBe(
+      "¿Cómo está el pingüino? ¡Año nuevo, Ça!",
+    );
+    expect(cleanText(text, "us")).toBe("Como esta el pinguino? Ano nuevo, Ca!");
   });
 });
