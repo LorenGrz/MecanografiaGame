@@ -10,10 +10,18 @@ URL has `?e=N` / `?modo=texto` (or `?modo=propio` with a saved pasted text) or a
 
 - `lib/engine.ts`: typing session as pure functions (`typeChar`, `backspace`, `finish`, `stats`).
 - `lib/lessons.ts`: the 76 lesson key sets, `PART_STARTS`, `generateLesson`.
-- `lib/words.ts`: es/en word lists, `generateText` (optional punctuation), `stripAccents` (á → a, ñ → n,
-  when the accents toggle is off), `cleanText` (pasted text made typeable: typographic quotes/dashes to
-  plain ones, whitespace to one space, keyless accents stripped, other keyless chars dropped).
-- `lib/keymap.ts`: US ANSI rows, finger per key, `chordsFor(char)` (shift on the opposite hand, US-Intl dead keys; ñ lights only N, typed with AltGr).
+- `lib/words.ts`: `generateText` (random words from `lib/vocab/*`, ~1000 per language, optional
+  punctuation), `generateSentences` (whole sentences from `lib/sentences/*`: written for the app plus
+  public-domain fragments copied from Project Gutenberg), `stripAccents` (á → a, ñ → n, when the
+  accents toggle is off), `normalizeText` (pasted text: typographic quotes/dashes to plain ones,
+  whitespace to one space) and `fitText(text, layout)` (keyless accents stripped, other keyless chars
+  dropped).
+- `lib/layouts.ts`: the four keyboards (`us-intl` default, `latam`, `es`, `us`) as data over the same
+  ANSI keys: the chars that differ from US, dead keys (´ ¨) and AltGr letters; `detectLayout` reads
+  Chrome's `navigator.keyboard.getLayoutMap()` (ADR 0009).
+- `lib/keymap.ts`: ANSI rows, finger per key, `rowsFor(layout)` (labels), `chordsFor(char, layout)`
+  (shift on the opposite hand, dead key then letter; ñ lights only N on US-Intl, typed with AltGr),
+  `sameKey` (lessons keep their physical keys: ";" is "ñ" on Spanish keyboards).
 - `lib/storage.ts`: settings and best ppm in localStorage (validated on read), URL `?e=N` / `?modo=texto` /
   `?modo=propio`. The custom mode is only valid with a non-empty `customText`.
 - `lib/sound.ts`: synthesized key click (WebAudio).
@@ -30,11 +38,14 @@ URL has `?e=N` / `?modo=texto` (or `?modo=propio` with a saved pasted text) or a
 ## Data model
 
 localStorage key `mecanografia:v1`: `{ settings: Settings, best: { [lessonIndex]: wpm } }`. `Settings`
-includes `accents` (Spanish keeps á/ü/ñ) and `customText` (the cleaned pasted text, kept between visits).
+includes `accents` (Spanish keeps á/ü/ñ), `source` (random words or sentences), `layout` (keyboard;
+guessed in Chrome until one is saved) and `customText` (the normalized pasted text, kept between
+visits; each keyboard drops what it cannot type when it is played).
 
 ## Key flows
 
-- **Typing**: keystrokes reach a hidden `<input>` (any key refocuses it). `input`/`compositionend`
+- **Typing**: keystrokes reach a hidden `<input>` (any key refocuses it, and mouse clicks outside a
+  dialog never take its focus; when it is lost the text blurs under "escribí para seguir"). `input`/`compositionend`
   read the produced text (so dead keys arrive as `á`), `typeChar` appends it; Backspace is handled in
   `keydown`. The keyboard highlights `Backspace` while there is a mistake, else the chord for the next char.
 - **Finish**: lessons end when typed === target and save best ppm; timed text ends from the interval

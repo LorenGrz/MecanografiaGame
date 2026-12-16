@@ -1,17 +1,20 @@
 # MecanografiaGame
 
-Minimal typing trainer for the **US-International** keyboard, in Spanish. Play it at
+Minimal typing trainer in Spanish for **US-International** (default), **Latin American**, **Spain** and plain **US** keyboards. Play it at
 https://lorengrz.github.io/MecanografiaGame/
 
 - **Lecciones**: 76 exercises in 8 parts that introduce the keyboard row by row (home, top, bottom,
   numbers, review). Each try generates new random text from the lesson's keys.
-- **Texto**: Monkeytype-style mode with common Spanish or English words, by time (15/30/60 s) or by
-  word count (10/25/50), with optional punctuation. Spanish uses accents via dead keys (the keyboard lights `'` then the vowel) and ñ via
+- **Texto**: Monkeytype-style mode, by time (15/30/60 s) or by word count (10/25/50): random words
+  (~1000 frequent ones per language, optional punctuation) or real sentences (written for the app plus
+  public-domain classics from Project Gutenberg). Spanish uses accents via dead keys (the keyboard lights `'` then the vowel) and ñ via
   AltGr + n (it lights only the N).
   A toggle (`áñ`) turns accents and ñ off (á → a, ñ → n).
 - **Mi texto**: paste your own text and type it once through. It is cleaned to what the keyboard can
   type (typographic quotes and dashes become plain ones, line breaks become spaces, emojis go away),
   kept in the browser, and the accents toggle applies to it too; `?modo=propio` opens it.
+- **Teclado**: the top bar picks the keyboard; the on-screen keys, lessons (";" becomes "ñ") and
+  hints follow it. Chrome guesses Latin American or Spain the first time. ¿ and ¡ stay only on those two.
 - A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
   and the hands show which finger to use. Results: ppm, accuracy, errors, time.
 - A clean link opens a start screen (lecciones / texto / mi texto, showing the lesson to continue); `?e=N` and
