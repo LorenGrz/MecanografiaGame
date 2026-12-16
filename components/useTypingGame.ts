@@ -22,6 +22,9 @@ import {
 // Enough words that nobody runs out before the clock does.
 const TIMED_WORDS = 200;
 
+const wordCount = (s: Settings) =>
+  s.textKind === "time" ? TIMED_WORDS : s.amount;
+
 function makeTarget(s: Settings): string {
   if (s.mode === "lessons")
     return generateLesson(lessonKeys(LESSONS[s.lesson] ?? "fj", s.layout));
@@ -29,15 +32,8 @@ function makeTarget(s: Settings): string {
     s.mode === "custom"
       ? s.customText
       : s.source === "sentences"
-        ? generateSentences(
-            s.lang,
-            s.textKind === "time" ? TIMED_WORDS : s.amount,
-          )
-        : generateText(
-            s.lang,
-            s.textKind === "time" ? TIMED_WORDS : s.amount,
-            s.punctuation,
-          );
+        ? generateSentences(s.lang, wordCount(s))
+        : generateText(s.lang, wordCount(s), s.punctuation);
   return fitText(s.accents ? text : stripAccents(text), s.layout);
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chordsFor, keysToPress, rowsFor, sameKey } from "./keymap";
 import { detectLayout } from "./layouts";
+import { lessonKeys } from "./lessons";
 import { SENTENCES_EN } from "./sentences/en";
 import { SENTENCES_ES } from "./sentences/es";
 import { LESSONS } from "./lessons";
@@ -60,6 +61,14 @@ describe("keymap", () => {
     expect(keysToPress("más", "m", false, "es")).toEqual(["Quote"]);
   });
 
+  it("should press space after a dead key when the char is the mark itself", () => {
+    expect(chordsFor("'")).toEqual([["Quote"], ["Space"]]);
+    expect(chordsFor('"')).toEqual([["ShiftLeft", "Quote"], ["Space"]]);
+    expect(keysToPress("o'clock", "o", true)).toEqual(["Space"]);
+    expect(chordsFor("'", "us")).toEqual([["Quote"]]);
+    expect(chordsFor("'", "latam")).toEqual([["Minus"]]);
+  });
+
   it("should have no accents, ñ or ¿ when the layout is plain US", () => {
     for (const ch of ["á", "ñ", "ü", "¿", "¡"])
       expect(chordsFor(ch, "us"), ch).toBeUndefined();
@@ -77,6 +86,7 @@ describe("keymap", () => {
     expect(sameKey(";", "latam")).toBe("ñ");
     expect(sameKey("/", "es")).toBe("-");
     expect(sameKey("f", "es")).toBe("f");
+    expect(lessonKeys(";a", "latam")).toBe("ña");
   });
 
   it("should tell Spanish keyboards apart when the browser reports its key map", () => {

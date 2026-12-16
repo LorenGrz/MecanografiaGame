@@ -133,7 +133,7 @@ export const SENTENCES_ES: readonly string[] = [
   "¡Felicidades por el nacimiento de tu hija!",
   "Mis primos viven lejos, pero hablamos por teléfono cada semana.",
   "Mi mejor amiga me regaló un libro de cuentos.",
-  "El bebé se rió por primera vez y todos aplaudimos.",
+  "El bebé se rio por primera vez y todos aplaudimos.",
   "Compartir una comida en familia es un pequeño lujo.",
   "La tienda abre de 9 a 13 y de 17 a 20.",
   "Necesito 2 tazas de harina, 3 huevos y 100 gramos de azúcar.",

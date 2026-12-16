@@ -8,6 +8,8 @@ export type Layout = {
   dead: Record<string, readonly [string, string]>;
   /** Char typed with AltGr + a letter key, so only that letter lights up. */
   altGr: Record<string, string>;
+  /** Dead keys: typed alone they wait for the next key, so the mark itself takes the key and then space. */
+  marks: string;
 };
 
 const SPANISH_DIGITS = {
@@ -44,6 +46,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
     keys: {},
     dead: vowels("'", '"'),
     altGr: { ñ: "n" },
+    marks: "'\"`~^",
   },
   latam: {
     name: "latam",
@@ -58,6 +61,7 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
     },
     dead: vowels("´", "¨"),
     altGr: {},
+    marks: "´¨",
   },
   es: {
     name: "españa",
@@ -72,8 +76,9 @@ export const LAYOUTS: Record<LayoutId, Layout> = {
     },
     dead: vowels("´", "¨"),
     altGr: {},
+    marks: "´¨`^",
   },
-  us: { name: "us", keys: {}, dead: {}, altGr: {} },
+  us: { name: "us", keys: {}, dead: {}, altGr: {}, marks: "" },
 };
 
 export const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];

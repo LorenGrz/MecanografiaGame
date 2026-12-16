@@ -149,9 +149,10 @@ export function chordsFor(
   layout: LayoutId = "us-intl",
 ): string[][] | undefined {
   const { direct } = TABLES[layout];
-  const { altGr, dead } = LAYOUTS[layout];
+  const { altGr, dead, marks } = LAYOUTS[layout];
   const own = direct.get(ch);
-  if (own) return [own];
+  // A dead key alone waits for the next key: o'clock would become oçlock, so space comes first.
+  if (own) return marks.includes(ch) ? [own, ["Space"]] : [own];
   const lower = ch.toLowerCase();
   const letter = altGr[lower];
   if (letter)

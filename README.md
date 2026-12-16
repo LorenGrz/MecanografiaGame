@@ -7,8 +7,9 @@ https://lorengrz.github.io/MecanografiaGame/
   numbers, review). Each try generates new random text from the lesson's keys.
 - **Texto**: Monkeytype-style mode, by time (15/30/60 s) or by word count (10/25/50): random words
   (~1000 frequent ones per language, optional punctuation) or real sentences (written for the app plus
-  public-domain classics from Project Gutenberg). Spanish uses accents via dead keys (the keyboard lights `'` then the vowel) and ñ via
-  AltGr + n (it lights only the N).
+  public-domain classics from Project Gutenberg). On US-International, Spanish uses accents via dead keys (the keyboard lights `'` then the
+  vowel) and ñ via AltGr + n (it lights only the N); on Latin American and Spain keyboards `´` lights
+  and ñ has its own key.
   A toggle (`áñ`) turns accents and ñ off (á → a, ñ → n).
 - **Mi texto**: paste your own text and type it once through. It is cleaned to what the keyboard can
   type (typographic quotes and dashes become plain ones, line breaks become spaces, emojis go away),
