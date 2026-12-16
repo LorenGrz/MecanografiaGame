@@ -110,7 +110,8 @@ export function useTypingGame() {
     setSaved({ settings: next, best, layoutSaved: true });
     save(next, best);
     window.history.replaceState(null, "", urlFor(next));
-    restart(next);
+    // Sound changes nothing on screen, so the text and what was typed stay.
+    if (Object.keys(patch).some((key) => key !== "sound")) restart(next);
   }
 
   function onFinish(done: Session) {

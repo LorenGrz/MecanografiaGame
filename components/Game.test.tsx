@@ -333,4 +333,16 @@ describe("Game", () => {
       "text-sub",
     );
   });
+
+  it("should keep the text and what was typed when the sound is toggled", () => {
+    window.history.replaceState(null, "", "/?modo=texto");
+    const { container } = render(<Game onHome={vi.fn()} />);
+    const text = target(container);
+    type(text.slice(0, 2));
+    fireEvent.click(screen.getByRole("button", { name: "silenciar" }));
+    expect(target(container)).toBe(text);
+    expect(container.querySelector('[data-i="1"]')?.className).not.toContain(
+      "text-sub",
+    );
+  });
 });
