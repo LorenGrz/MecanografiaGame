@@ -43,10 +43,6 @@ function Option({
   );
 }
 
-const Group = ({ children }: { children: ReactNode }) => (
-  <div className="flex items-center">{children}</div>
-);
-
 /** One line of the options panel: a quiet label on the left, its choices on the right. */
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <div
@@ -94,9 +90,13 @@ export function TopBar({
         setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      toggle.current?.focus();
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      } else if (!menu.current?.contains(document.activeElement)) {
+        // Typing in the text closes it, so no line stays hidden under it.
+        setOpen(false);
+      }
     };
     document.addEventListener("mousedown", onClick);
     document.addEventListener("keydown", onKey);
@@ -106,8 +106,10 @@ export function TopBar({
     };
   }, [open]);
 
-  // Plain US has no way to type them, so the text goes without.
-  const accents = s.layout !== "us" && (s.mode !== "text" || s.lang === "es");
+  // Accents apply to Spanish text and pasted text; plain US has no way to type them.
+  const showAccents =
+    s.layout !== "us" &&
+    (s.mode === "custom" || (s.mode === "text" && s.lang === "es"));
 
   return (
     <header className="flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[13px]">
@@ -126,7 +128,7 @@ export function TopBar({
         className="flex flex-wrap items-center gap-x-6 gap-y-2"
         aria-label="modos"
       >
-        <Group>
+        <div className="flex items-center">
           {MODES.map(([m, name]) => (
             <Option
               key={m}
@@ -140,7 +142,7 @@ export function TopBar({
               {name}
             </Option>
           ))}
-        </Group>
+        </div>
 
         {s.mode === "lessons" ? (
           <button
@@ -274,7 +276,7 @@ export function TopBar({
                   )}
                 </>
               )}
-              {s.mode !== "lessons" && accents && (
+              {showAccents && (
                 <Row label="acentos">
                   <Option
                     on={s.accents}

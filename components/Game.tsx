@@ -84,7 +84,7 @@ export function Game({ onHome, askText = false }: Props) {
 
   function handleKey(e: KeyLike) {
     if (e.key === "Escape") {
-      // Keyboard way out of the text field, to the options.
+      // Keyboard way out of the text field, to the modes in the top bar.
       document.querySelector<HTMLButtonElement>("header nav button")?.focus();
       return;
     }

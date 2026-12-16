@@ -12,9 +12,10 @@ https://lorengrz.github.io/MecanografiaGame/
 - **Mi texto**: paste your own text and type it once through. It is cleaned to what the keyboard can
   type (typographic quotes and dashes become plain ones, line breaks become spaces, emojis go away)
   and kept in the browser; `?modo=propio` opens it.
-- **Opciones**: the bar shows only the three modes; the button at the top right opens a small panel
+- **Opciones**: the bar shows the three modes (plus the lesson picker or "cambiar texto"); the button at the top right opens a small panel
   with what applies to the current mode: language, random words or sentences, time or words, amount,
-  punctuation, accents (`áñ`: á → a, ñ → n), keyboard and sound. Esc or a click outside closes it.
+  punctuation, accents (`áñ`: á → a, ñ → n, also for pasted text), keyboard and sound. Esc, a click
+  outside or typing closes it.
 - **Teclados**: US-International (default), Latin American, Spain and plain US. The on-screen keys,
   the lessons (";" becomes "ñ") and the hints follow the one picked. On US-International accents
   are a dead key (`'` then the vowel) and ñ is AltGr + n (only the N lights); on Latin American and

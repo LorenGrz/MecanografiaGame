@@ -197,4 +197,10 @@ describe("TopBar", () => {
       .map((g) => g.getAttribute("aria-label"));
     expect(rows).toEqual(["teclado", "sonido"]);
   });
+
+  it("should close the options when a key is typed outside them", () => {
+    bar({ ...DEFAULT_SETTINGS, mode: "text" });
+    fireEvent.keyDown(document, { key: "f" });
+    expect(screen.queryByRole("group", { name: "teclado" })).toBeNull();
+  });
 });
