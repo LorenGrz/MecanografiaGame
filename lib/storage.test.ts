@@ -1,7 +1,9 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
   applyUrl,
   DEFAULT_SETTINGS,
+  load,
   opensGame,
   parseSettings,
   urlFor,
@@ -54,8 +56,20 @@ describe("storage", () => {
     });
   });
 
-  it("should clean the stored pasted text when it has chars without a key", () => {
-    expect(parseSettings({ customText: " 😀 a\n b " }).customText).toBe("a b");
+  it("should tidy the stored pasted text but keep chars only some keyboards type", () => {
+    expect(parseSettings({ customText: " ¿Qué\n  tal? " }).customText).toBe(
+      "¿Qué tal?",
+    );
+  });
+
+  it("should keep a valid keyboard and text source and default the rest", () => {
+    expect(
+      parseSettings({ layout: "latam", source: "sentences" }),
+    ).toMatchObject({ layout: "latam", source: "sentences" });
+    expect(parseSettings({ layout: "dvorak", source: 1 })).toMatchObject({
+      layout: "us-intl",
+      source: "words",
+    });
   });
 
   it("should leave the custom mode when there is no text to play", () => {
@@ -71,5 +85,20 @@ describe("storage", () => {
     expect(applyUrl(custom, "?modo=propio")).toEqual(custom);
     expect(opensGame("?modo=propio", custom)).toBe(true);
     expect(opensGame("?modo=propio")).toBe(false);
+  });
+
+  it("should say whether a keyboard was ever saved when loading", () => {
+    localStorage.clear();
+    expect(load().layoutSaved).toBe(false);
+    localStorage.setItem(
+      "mecanografia:v1",
+      JSON.stringify({ settings: { lang: "en" } }),
+    );
+    expect(load().layoutSaved).toBe(false);
+    localStorage.setItem(
+      "mecanografia:v1",
+      JSON.stringify({ settings: { layout: "es" } }),
+    );
+    expect(load().layoutSaved).toBe(true);
   });
 });

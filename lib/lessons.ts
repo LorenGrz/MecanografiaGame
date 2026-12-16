@@ -1,3 +1,6 @@
+import { sameKey } from "./keymap";
+import type { LayoutId } from "./layouts";
+
 const HOME = ";adfghjkls";
 const TOP = "eiopqrtuwy";
 const BOTTOM = ",./bcmnvxz";
@@ -116,3 +119,7 @@ export function generateLesson(
   }
   return words.join(" ");
 }
+
+/** A lesson's keys on a layout: the same physical keys with that layout's chars (";" is "ñ" on Spanish keyboards). */
+export const lessonKeys = (keys: string, layout: LayoutId): string =>
+  [...keys].map((ch) => sameKey(ch, layout)).join("");

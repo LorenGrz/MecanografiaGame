@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { playClick } from "@/lib/sound";
@@ -332,5 +339,69 @@ describe("Game", () => {
     expect(container.querySelector('[data-i="0"]')?.className).toContain(
       "text-sub",
     );
+  });
+
+  it("should keep the text and what was typed when the sound is toggled", () => {
+    window.history.replaceState(null, "", "/?modo=texto");
+    const { container } = render(<Game onHome={vi.fn()} />);
+    const text = target(container);
+    type(text.slice(0, 2));
+    fireEvent.click(screen.getByRole("button", { name: "silenciar" }));
+    expect(target(container)).toBe(text);
+    expect(container.querySelector('[data-i="1"]')?.className).not.toContain(
+      "text-sub",
+    );
+  });
+
+  it("should keep the focus on the text when an option is clicked with the mouse", () => {
+    render(<Game onHome={vi.fn()} />);
+    field().focus();
+    const sound = screen.getByRole("button", { name: "silenciar" });
+    // A prevented mousedown is what stops the browser from moving the focus to the button.
+    expect(fireEvent.mouseDown(sound)).toBe(false);
+  });
+
+  it("should tell how to go on when the text lost the focus", () => {
+    render(<Game onHome={vi.fn()} />);
+    field().focus();
+    expect(screen.queryByText("escribí para seguir")).toBeNull();
+    act(() => field().blur());
+    expect(screen.getByText("escribí para seguir")).toBeTruthy();
+    act(() => field().focus());
+    expect(screen.queryByText("escribí para seguir")).toBeNull();
+  });
+
+  describe("keyboard guess", () => {
+    const fakeKeyboard = (semicolon: string) =>
+      Object.defineProperty(navigator, "keyboard", {
+        configurable: true,
+        value: {
+          getLayoutMap: async () => new Map([["Semicolon", semicolon]]),
+        },
+      });
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, "keyboard");
+    });
+    const pressed = () =>
+      within(screen.getByRole("group", { name: "teclado" }))
+        .getAllByRole("button")
+        .find((b) => b.getAttribute("aria-pressed") === "true")?.textContent;
+
+    it("should pick and save the Spanish keyboard the browser reports when none was saved", async () => {
+      fakeKeyboard("ñ");
+      render(<Game onHome={vi.fn()} />);
+      await waitFor(() => expect(pressed()).toBe("latam"));
+      expect(localStorage.getItem("mecanografia:v1")).toContain(
+        '"layout":"latam"',
+      );
+    });
+
+    it("should keep the saved keyboard when the browser reports another one", async () => {
+      store({ layout: "us" });
+      fakeKeyboard("ñ");
+      render(<Game onHome={vi.fn()} />);
+      await act(async () => {});
+      expect(pressed()).toBe("us");
+    });
   });
 });

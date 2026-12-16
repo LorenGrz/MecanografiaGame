@@ -1,3 +1,5 @@
+import { LAYOUT_IDS, LAYOUTS, type LayoutId } from "./layouts";
+
 /** Fingers: left pinky..index (L5..L2), thumb (T), right index..pinky (R2..R5). */
 export type Finger =
   "L5" | "L4" | "L3" | "L2" | "T" | "R2" | "R3" | "R4" | "R5";
@@ -102,41 +104,64 @@ export const fingerOf = (code: string): Finger | undefined =>
 const shiftFor = (key: Key) =>
   key.finger.startsWith("L") ? "ShiftRight" : "ShiftLeft";
 
-const DIRECT = new Map<string, string[]>([[" ", ["Space"]]]);
-for (const key of KEYS.values()) {
-  if (key.label.length === 1 && key.code !== "Backspace")
-    DIRECT.set(key.label, [key.code]);
-  if (key.shifted) DIRECT.set(key.shifted, [shiftFor(key), key.code]);
+/** The same physical keys with the chars of a layout. */
+function build(layout: LayoutId) {
+  const { keys } = LAYOUTS[layout];
+  const rows = ROWS.map((row) =>
+    row.map((key) => {
+      const own = keys[key.code];
+      return own ? { ...key, label: own[0], shifted: own[1] } : key;
+    }),
+  );
+  const direct = new Map<string, string[]>([[" ", ["Space"]]]);
+  for (const key of rows.flat()) {
+    if (key.label.length === 1 && key.code !== "Backspace")
+      direct.set(key.label, [key.code]);
+    if (key.shifted) direct.set(key.shifted, [shiftFor(key), key.code]);
+  }
+  return { rows, direct };
 }
 
-/** ñ is typed with AltGr + n, so only its letter key lights up. */
-const ALTGR: Record<string, string> = { ñ: "n" };
+const TABLES = Object.fromEntries(
+  LAYOUT_IDS.map((id) => [id, build(id)]),
+) as Record<LayoutId, ReturnType<typeof build>>;
 
-/** US-International dead keys: ' + vowel = acute, " + u = ü. */
-const DEAD: Record<string, [string, string]> = {
-  á: ["'", "a"],
-  é: ["'", "e"],
-  í: ["'", "i"],
-  ó: ["'", "o"],
-  ú: ["'", "u"],
-  ü: ['"', "u"],
-};
+export const rowsFor = (layout: LayoutId): readonly (readonly Key[])[] =>
+  TABLES[layout].rows;
+
+/** The char a layout has on the key that types `ch` on US: ";" is "ñ" on Spanish keyboards. */
+export function sameKey(ch: string, layout: LayoutId): string {
+  const code = TABLES.us.direct.get(ch)?.at(-1);
+  const key =
+    code &&
+    rowsFor(layout)
+      .flat()
+      .find((k) => k.code === code);
+  return key && key.label.length === 1 ? key.label : ch;
+}
 
 /**
- * Keys to press for a char, as a sequence of chords (keys held together).
- * "a" → [[KeyA]], "A" → [[ShiftRight, KeyA]], "á" → [[Quote], [KeyA]], "ñ" → [[KeyN]].
+ * Keys to press for a char on a layout, as a sequence of chords (keys held together).
+ * US-International: "a" → [[KeyA]], "A" → [[ShiftRight, KeyA]], "á" → [[Quote], [KeyA]], "ñ" → [[KeyN]].
  */
-export function chordsFor(ch: string): string[][] | undefined {
-  const direct = DIRECT.get(ch);
-  if (direct) return [direct];
+export function chordsFor(
+  ch: string,
+  layout: LayoutId = "us-intl",
+): string[][] | undefined {
+  const { direct } = TABLES[layout];
+  const { altGr, dead, marks } = LAYOUTS[layout];
+  const own = direct.get(ch);
+  // A dead key alone waits for the next key: o'clock would become oçlock, so space comes first.
+  if (own) return marks.includes(ch) ? [own, ["Space"]] : [own];
   const lower = ch.toLowerCase();
-  const altGr = ALTGR[lower];
-  if (altGr) return chordsFor(lower === ch ? altGr : altGr.toUpperCase());
-  const dead = DEAD[lower];
-  if (!dead) return undefined;
-  const [accent, base] = dead;
-  const first = DIRECT.get(accent);
-  const second = DIRECT.get(lower === ch ? base : base.toUpperCase());
+  const letter = altGr[lower];
+  if (letter)
+    return chordsFor(lower === ch ? letter : letter.toUpperCase(), layout);
+  const accent = dead[lower];
+  if (!accent) return undefined;
+  const [mark, base] = accent;
+  const first = direct.get(mark);
+  const second = direct.get(lower === ch ? base : base.toUpperCase());
   return first && second ? [first, second] : undefined;
 }
 
@@ -148,8 +173,9 @@ export function keysToPress(
   target: string,
   typed: string,
   deadPending: boolean,
+  layout: LayoutId = "us-intl",
 ): string[] {
   if (typed !== target.slice(0, typed.length)) return ["Backspace"];
-  const chords = chordsFor(target[typed.length] ?? "") ?? [];
+  const chords = chordsFor(target[typed.length] ?? "", layout) ?? [];
   return chords[deadPending && chords.length > 1 ? 1 : 0] ?? [];
 }

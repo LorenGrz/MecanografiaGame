@@ -1,22 +1,24 @@
-import { ROWS } from "@/lib/keymap";
+import { rowsFor } from "@/lib/keymap";
+import type { LayoutId } from "@/lib/layouts";
 
 type Props = {
   next: readonly string[];
   down: string | null;
   wrong: boolean;
+  layout: LayoutId;
 };
 
 const GAP = "calc(var(--u) * 0.12)";
 
-/** Big on-screen US keyboard: the keys to press next glow, the key being pressed sinks. */
-export function Keyboard({ next, down, wrong }: Props) {
+/** Big on-screen keyboard with the chosen layout's chars: the keys to press next glow, the key being pressed sinks. */
+export function Keyboard({ next, down, wrong, layout }: Props) {
   return (
     <div
       aria-hidden
       className="flex flex-col items-center select-none"
       style={{ gap: GAP }}
     >
-      {ROWS.map((row, r) => (
+      {rowsFor(layout).map((row, r) => (
         <div key={r} className="flex" style={{ gap: GAP }}>
           {row.map((key) => {
             const w = key.width ?? 1;

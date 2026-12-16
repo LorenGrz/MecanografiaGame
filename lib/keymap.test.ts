@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { chordsFor, keysToPress } from "./keymap";
+import { chordsFor, keysToPress, rowsFor, sameKey } from "./keymap";
+import { detectLayout } from "./layouts";
+import { lessonKeys } from "./lessons";
+import { SENTENCES_EN } from "./sentences/en";
+import { SENTENCES_ES } from "./sentences/es";
 import { LESSONS } from "./lessons";
 import { WORDS } from "./words";
 
@@ -40,5 +44,79 @@ describe("keymap", () => {
     expect(keysToPress("más", "m", true)).toEqual(["KeyA"]);
     expect(keysToPress("fj", "f", true)).toEqual(["KeyJ"]);
     expect(keysToPress("fj", "fj", false)).toEqual([]);
+  });
+
+  it("should use the Spanish keys when the layout is latam or es", () => {
+    expect(chordsFor("ñ", "latam")).toEqual([["Semicolon"]]);
+    expect(chordsFor("Ñ", "es")).toEqual([["ShiftLeft", "Semicolon"]]);
+    expect(chordsFor("á", "latam")).toEqual([["BracketLeft"], ["KeyA"]]);
+    expect(chordsFor("á", "es")).toEqual([["Quote"], ["KeyA"]]);
+    expect(chordsFor("ü", "latam")).toEqual([
+      ["ShiftLeft", "BracketLeft"],
+      ["KeyU"],
+    ]);
+    expect(chordsFor("¿", "latam")).toEqual([["Equal"]]);
+    expect(chordsFor("¿", "es")).toEqual([["ShiftLeft", "Equal"]]);
+    expect(chordsFor('"', "latam")).toEqual([["ShiftRight", "Digit2"]]);
+    expect(keysToPress("más", "m", false, "es")).toEqual(["Quote"]);
+  });
+
+  it("should press space after a dead key when the char is the mark itself", () => {
+    expect(chordsFor("'")).toEqual([["Quote"], ["Space"]]);
+    expect(chordsFor('"')).toEqual([["ShiftLeft", "Quote"], ["Space"]]);
+    expect(keysToPress("o'clock", "o", true)).toEqual(["Space"]);
+    expect(chordsFor("'", "us")).toEqual([["Quote"]]);
+    expect(chordsFor("'", "latam")).toEqual([["Minus"]]);
+  });
+
+  it("should have no accents, ñ or ¿ when the layout is plain US", () => {
+    for (const ch of ["á", "ñ", "ü", "¿", "¡"])
+      expect(chordsFor(ch, "us"), ch).toBeUndefined();
+    expect(chordsFor("¿", "us-intl")).toBeUndefined();
+  });
+
+  it("should label the keys with the layout's chars when drawing a keyboard", () => {
+    const labels = (layout: "latam" | "us-intl") =>
+      rowsFor(layout)
+        .flat()
+        .map((k) => k.label)
+        .join(" ");
+    expect(labels("latam")).toContain("ñ");
+    expect(labels("us-intl")).not.toContain("ñ");
+    expect(sameKey(";", "latam")).toBe("ñ");
+    expect(sameKey("/", "es")).toBe("-");
+    expect(sameKey("f", "es")).toBe("f");
+    expect(lessonKeys(";a", "latam")).toBe("ña");
+  });
+
+  it("should tell Spanish keyboards apart when the browser reports its key map", () => {
+    expect(
+      detectLayout(
+        new Map([
+          ["Semicolon", "ñ"],
+          ["Backslash", "ç"],
+        ]),
+      ),
+    ).toBe("es");
+    expect(
+      detectLayout(
+        new Map([
+          ["Semicolon", "ñ"],
+          ["Backslash", "}"],
+        ]),
+      ),
+    ).toBe("latam");
+    expect(detectLayout(new Map([["Semicolon", ";"]]))).toBeUndefined();
+  });
+
+  it("should type every sentence char when the keyboard is spanish or the text english", () => {
+    const missing = (text: string, layout: "latam" | "es" | "us") =>
+      [...text].filter((ch) => !chordsFor(ch, layout));
+    for (const sentence of SENTENCES_ES) {
+      expect(missing(sentence, "latam"), sentence).toEqual([]);
+      expect(missing(sentence, "es"), sentence).toEqual([]);
+    }
+    for (const sentence of SENTENCES_EN)
+      expect(missing(sentence, "us"), sentence).toEqual([]);
   });
 });

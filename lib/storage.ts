@@ -1,20 +1,25 @@
-import { cleanText, type Lang } from "./words";
+import { isLayout, type LayoutId } from "./layouts";
+import { normalizeText, type Lang } from "./words";
 import { LESSONS } from "./lessons";
 
 export type Mode = "lessons" | "text" | "custom";
 export type TextKind = "time" | "words";
+/** Random frequent words, or whole real sentences. */
+export type Source = "words" | "sentences";
 
 export type Settings = {
   mode: Mode;
   lesson: number;
   lang: Lang;
+  source: Source;
   textKind: TextKind;
   amount: number;
   punctuation: boolean;
   /** Spanish text keeps á, ü and ñ; off turns them into a, u and n. */
   accents: boolean;
-  /** The player's own pasted text, already cleaned; the custom mode needs it. */
+  /** The player's own pasted text, tidied up; each keyboard drops what it cannot type when playing it. */
   customText: string;
+  layout: LayoutId;
   sound: boolean;
 };
 
@@ -30,11 +35,13 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: "lessons",
   lesson: 0,
   lang: "es",
+  source: "words",
   textKind: "words",
   amount: 25,
   punctuation: false,
   accents: true,
   customText: "",
+  layout: "us-intl",
   sound: true,
 };
 
@@ -63,7 +70,7 @@ export function parseSettings(raw: unknown): Settings {
         ? 30
         : 25;
   const customText =
-    typeof r.customText === "string" ? cleanText(r.customText) : "";
+    typeof r.customText === "string" ? normalizeText(r.customText) : "";
   return {
     mode:
       r.mode === "text" ||
@@ -73,12 +80,15 @@ export function parseSettings(raw: unknown): Settings {
         : d.mode,
     lesson: isLesson(r.lesson) ? r.lesson : d.lesson,
     lang: r.lang === "en" || r.lang === "es" ? r.lang : d.lang,
+    source:
+      r.source === "words" || r.source === "sentences" ? r.source : d.source,
     textKind,
     amount,
     punctuation:
       typeof r.punctuation === "boolean" ? r.punctuation : d.punctuation,
     accents: typeof r.accents === "boolean" ? r.accents : d.accents,
     customText,
+    layout: isLayout(r.layout) ? r.layout : d.layout,
     sound: typeof r.sound === "boolean" ? r.sound : d.sound,
   };
 }
@@ -93,7 +103,12 @@ function parseBest(raw: unknown): Best {
   return best;
 }
 
-export function load(): { settings: Settings; best: Best } {
+/** Saved settings and progress; `layoutSaved` is false until a keyboard was ever stored, so it can be guessed once. */
+export function load(): {
+  settings: Settings;
+  best: Best;
+  layoutSaved: boolean;
+} {
   let raw: unknown = null;
   try {
     raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
@@ -101,7 +116,11 @@ export function load(): { settings: Settings; best: Best } {
     // corrupted storage: start fresh
   }
   const r = isRecord(raw) ? raw : {};
-  return { settings: parseSettings(r.settings), best: parseBest(r.best) };
+  return {
+    settings: parseSettings(r.settings),
+    best: parseBest(r.best),
+    layoutSaved: isRecord(r.settings) && isLayout(r.settings.layout),
+  };
 }
 
 export function save(settings: Settings, best: Best): void {

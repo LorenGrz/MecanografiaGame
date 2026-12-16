@@ -11,6 +11,7 @@ describe("LessonGrid", () => {
       <LessonGrid
         current={2}
         best={{ 0: 40 }}
+        layout="us-intl"
         onPick={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -30,7 +31,13 @@ describe("LessonGrid", () => {
   it("should report the picked lesson index when a lesson is clicked", () => {
     const onPick = vi.fn();
     render(
-      <LessonGrid current={0} best={{}} onPick={onPick} onClose={vi.fn()} />,
+      <LessonGrid
+        current={0}
+        best={{}}
+        layout="us-intl"
+        onPick={onPick}
+        onClose={vi.fn()}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "59" }));
     expect(onPick).toHaveBeenCalledWith(58);

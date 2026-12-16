@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, generateText, stripAccents, WORDS } from "./words";
+import type { LayoutId } from "./layouts";
+import {
+  fitText,
+  generateSentences,
+  generateText,
+  normalizeText,
+  stripAccents,
+  WORDS,
+} from "./words";
+
+const cleanText = (raw: string, layout: LayoutId = "us-intl") =>
+  fitText(normalizeText(raw), layout);
 
 describe("words", () => {
-  it("should have about 200 unique lowercase words when loaded", () => {
+  it("should have about 1000 unique lowercase words per language when loaded", () => {
     for (const list of Object.values(WORDS)) {
-      expect(list.length).toBeGreaterThanOrEqual(190);
+      expect(list.length).toBeGreaterThanOrEqual(950);
       expect(new Set(list).size).toBe(list.length);
       expect(list.every((w) => w === w.toLowerCase())).toBe(true);
     }
@@ -34,5 +45,33 @@ describe("words", () => {
     expect(cleanText("l’été à Çà 😀 año")).toBe("l'été a Ca año");
     expect(cleanText("😀\n")).toBe("");
     expect(cleanText("«a» `b` 1−2")).toBe('"a" `b` 1-2');
+  });
+
+  it("should keep only what each keyboard can type when fitting text to a layout", () => {
+    const text = "¿Cómo está el pingüino? ¡Año nuevo, Çà!";
+    expect(cleanText(text, "us-intl")).toBe(
+      "Cómo está el pingüino? Año nuevo, Ca!",
+    );
+    expect(cleanText(text, "latam")).toBe(
+      "¿Cómo está el pingüino? ¡Año nuevo, Ca!",
+    );
+    expect(cleanText(text, "es")).toBe(
+      "¿Cómo está el pingüino? ¡Año nuevo, Ça!",
+    );
+    expect(cleanText(text, "us")).toBe("Como esta el pinguino? Ano nuevo, Ca!");
+  });
+
+  it("should chain whole sentences until reaching the word count when generating sentences", () => {
+    let i = 0;
+    const rng = () => [0.1, 0.5, 0.9, 0.3][i++ % 4] ?? 0;
+    const text = generateSentences("es", 25, rng);
+    expect(text.split(" ").length).toBeGreaterThanOrEqual(25);
+    expect(text).toMatch(/[.?!]$/);
+  });
+
+  it("should never repeat a sentence right after itself when the random pick repeats", () => {
+    const text = generateSentences("en", 40, () => 0);
+    const first = text.slice(0, text.search(/[.?!] /) + 1);
+    expect(text.startsWith(`${first} ${first}`)).toBe(false);
   });
 });

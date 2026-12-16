@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/storage";
 import { TopBar } from "./TopBar";
@@ -122,5 +128,30 @@ describe("TopBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "mi texto" }));
     expect(onOpenText).toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("should report the keyboard picked when a layout is clicked", () => {
+    const onChange = vi.fn();
+    bar(DEFAULT_SETTINGS, onChange);
+    const group = screen.getByRole("group", { name: "teclado" });
+    fireEvent.click(within(group).getByRole("button", { name: "latam" }));
+    expect(onChange).toHaveBeenCalledWith({ layout: "latam" });
+  });
+
+  it("should switch to sentences and hide the punctuation toggle when sentences are on", () => {
+    const onChange = vi.fn();
+    const text = { ...DEFAULT_SETTINGS, mode: "text" as const };
+    bar(text, onChange);
+    fireEvent.click(screen.getByRole("button", { name: "frases" }));
+    expect(onChange).toHaveBeenCalledWith({ source: "sentences" });
+    expect(screen.getByRole("button", { name: "puntuación" })).toBeTruthy();
+    cleanup();
+    bar({ ...text, source: "sentences" });
+    expect(screen.queryByRole("button", { name: "puntuación" })).toBeNull();
+  });
+
+  it("should hide the accents toggle when the keyboard is plain US", () => {
+    bar({ ...DEFAULT_SETTINGS, mode: "text", layout: "us" });
+    expect(screen.queryByRole("button", { name: "acentos y ñ" })).toBeNull();
   });
 });

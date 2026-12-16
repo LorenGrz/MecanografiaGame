@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
   backspace,
   createSession,
@@ -8,25 +8,44 @@ import {
   typeChar,
 } from "@/lib/engine";
 import { fingerOf, type Finger, keysToPress } from "@/lib/keymap";
-import { generateLesson, LESSONS } from "@/lib/lessons";
+import { detectLayout, type LayoutId } from "@/lib/layouts";
+import { generateLesson, lessonKeys, LESSONS } from "@/lib/lessons";
 import { applyUrl, load, save, type Settings, urlFor } from "@/lib/storage";
 import { playClick } from "@/lib/sound";
-import { generateText, stripAccents } from "@/lib/words";
+import {
+  fitText,
+  generateSentences,
+  generateText,
+  stripAccents,
+} from "@/lib/words";
 
 // Enough words that nobody runs out before the clock does.
 const TIMED_WORDS = 200;
 
+const wordCount = (s: Settings) =>
+  s.textKind === "time" ? TIMED_WORDS : s.amount;
+
 function makeTarget(s: Settings): string {
-  if (s.mode === "lessons") return generateLesson(LESSONS[s.lesson] ?? "fj");
+  if (s.mode === "lessons")
+    return generateLesson(lessonKeys(LESSONS[s.lesson] ?? "fj", s.layout));
   const text =
     s.mode === "custom"
       ? s.customText
-      : generateText(
-          s.lang,
-          s.textKind === "time" ? TIMED_WORDS : s.amount,
-          s.punctuation,
-        );
-  return s.accents ? text : stripAccents(text);
+      : s.source === "sentences"
+        ? generateSentences(s.lang, wordCount(s))
+        : generateText(s.lang, wordCount(s), s.punctuation);
+  return fitText(s.accents ? text : stripAccents(text), s.layout);
+}
+
+type KeyboardApi = {
+  getLayoutMap(): Promise<ReadonlyMap<string, string>>;
+};
+
+/** Chrome's guess of the plugged-in keyboard; other browsers have no such API. */
+async function guessLayout(): Promise<LayoutId | undefined> {
+  const keyboard = (navigator as Navigator & { keyboard?: KeyboardApi })
+    .keyboard;
+  return keyboard ? detectLayout(await keyboard.getLayoutMap()) : undefined;
 }
 
 const timeLimit = (s: Settings): number | null =>
@@ -40,7 +59,7 @@ function initial() {
 
 /** All game state: settings, progress, the current session and what the keyboard should show. */
 export function useTypingGame() {
-  const [{ settings, best }, setSaved] = useState(initial);
+  const [{ settings, best, layoutSaved }, setSaved] = useState(initial);
   const [session, setSession] = useState(() =>
     createSession(makeTarget(settings)),
   );
@@ -70,6 +89,22 @@ export function useTypingGame() {
     return () => window.clearInterval(id);
   }, [running, limit]);
 
+  const onGuess = useEffectEvent((layout: LayoutId | undefined) => {
+    if (layout && layout !== settings.layout) update({ layout });
+  });
+
+  // Until a keyboard is saved, ask the browser once which one is plugged in.
+  useEffect(() => {
+    if (layoutSaved) return;
+    let live = true;
+    guessLayout()
+      .then((layout) => live && onGuess(layout))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [layoutSaved]);
+
   function restart(next: Settings = settings) {
     setSession(createSession(makeTarget(next)));
     setDeadPending(false);
@@ -78,10 +113,11 @@ export function useTypingGame() {
 
   function update(patch: Partial<Settings>) {
     const next = { ...settings, ...patch };
-    setSaved({ settings: next, best });
+    setSaved({ settings: next, best, layoutSaved: true });
     save(next, best);
     window.history.replaceState(null, "", urlFor(next));
-    restart(next);
+    // Sound changes nothing on screen, so the text and what was typed stay.
+    if (Object.keys(patch).some((key) => key !== "sound")) restart(next);
   }
 
   function onFinish(done: Session) {
@@ -91,7 +127,7 @@ export function useTypingGame() {
     setBestBefore(prev);
     if (prev === undefined || wpm > prev) {
       const nextBest = { ...best, [settings.lesson]: wpm };
-      setSaved({ settings, best: nextBest });
+      setSaved({ settings, best: nextBest, layoutSaved });
       save(settings, nextBest);
     }
   }
@@ -127,7 +163,7 @@ export function useTypingGame() {
   const pos = session.typed.length;
   const nextKeys = finished
     ? []
-    : keysToPress(session.target, session.typed, deadPending);
+    : keysToPress(session.target, session.typed, deadPending, settings.layout);
   const fingers = nextKeys
     .map(fingerOf)
     .filter((f): f is Finger => f !== undefined);
