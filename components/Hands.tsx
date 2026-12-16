@@ -35,7 +35,7 @@ function Hand({
       }
     >
       {FINGERS.map(([n, x, y, length, tilt, base, tip]) => {
-        const finger = (n === "T" ? "T" : `${side}${n}`) as Finger;
+        const finger: Finger = n === "T" ? "T" : `${side}${n}`;
         return (
           <path
             key={n}
