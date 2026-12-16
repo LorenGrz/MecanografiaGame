@@ -345,4 +345,22 @@ describe("Game", () => {
       "text-sub",
     );
   });
+
+  it("should keep the focus on the text when an option is clicked with the mouse", () => {
+    render(<Game onHome={vi.fn()} />);
+    field().focus();
+    const sound = screen.getByRole("button", { name: "silenciar" });
+    // A prevented mousedown is what stops the browser from moving the focus to the button.
+    expect(fireEvent.mouseDown(sound)).toBe(false);
+  });
+
+  it("should tell how to go on when the text lost the focus", () => {
+    render(<Game onHome={vi.fn()} />);
+    field().focus();
+    expect(screen.queryByText("escribí para seguir")).toBeNull();
+    act(() => field().blur());
+    expect(screen.getByText("escribí para seguir")).toBeTruthy();
+    act(() => field().focus());
+    expect(screen.queryByText("escribí para seguir")).toBeNull();
+  });
 });

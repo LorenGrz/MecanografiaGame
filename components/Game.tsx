@@ -60,6 +60,16 @@ export function Game({ onHome, askText = false }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // A click anywhere but a dialog keeps the focus on the text, so it never blurs under the mouse.
+  useEffect(() => {
+    const keepFocus = (e: MouseEvent) => {
+      if (!(e.target instanceof Element && e.target.closest("dialog")))
+        e.preventDefault();
+    };
+    window.addEventListener("mousedown", keepFocus);
+    return () => window.removeEventListener("mousedown", keepFocus);
+  }, []);
+
   function closeDialogs() {
     setPicking(false);
     setWriting(false);
@@ -166,19 +176,26 @@ export function Game({ onHome, askText = false }: Props) {
                     game.session.startedAt !== null &&
                     game.secondsLeft}
                 </div>
-                <label
-                  ref={text}
-                  htmlFor="typing"
-                  className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
-                    blurred ? "opacity-40 blur-[3px]" : ""
-                  }`}
-                >
-                  <TypingText
-                    target={game.session.target}
-                    typed={game.session.typed}
-                    typing={game.session.startedAt !== null}
-                  />
-                </label>
+                <div className="relative">
+                  <label
+                    ref={text}
+                    htmlFor="typing"
+                    className={`relative block cursor-text transition-[filter,opacity] duration-200 ${
+                      blurred ? "opacity-40 blur-[3px]" : ""
+                    }`}
+                  >
+                    <TypingText
+                      target={game.session.target}
+                      typed={game.session.typed}
+                      typing={game.session.startedAt !== null}
+                    />
+                  </label>
+                  {blurred && (
+                    <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-[calc(var(--u)*0.32)] text-ink">
+                      escribí para seguir
+                    </p>
+                  )}
+                </div>
                 <div className="h-[2px] w-full overflow-hidden rounded-full bg-key">
                   <div
                     className="h-full bg-accent transition-[width] duration-150 ease-out"
