@@ -13,9 +13,9 @@ const cleanText = (raw: string, layout: LayoutId = "us-intl") =>
   fitText(normalizeText(raw), layout);
 
 describe("words", () => {
-  it("should have about 200 unique lowercase words when loaded", () => {
+  it("should have about 1000 unique lowercase words per language when loaded", () => {
     for (const list of Object.values(WORDS)) {
-      expect(list.length).toBeGreaterThanOrEqual(190);
+      expect(list.length).toBeGreaterThanOrEqual(950);
       expect(new Set(list).size).toBe(list.length);
       expect(list.every((w) => w === w.toLowerCase())).toBe(true);
     }
@@ -67,5 +67,11 @@ describe("words", () => {
     const text = generateSentences("es", 25, rng);
     expect(text.split(" ").length).toBeGreaterThanOrEqual(25);
     expect(text).toMatch(/[.?!]$/);
+  });
+
+  it("should never repeat a sentence right after itself when the random pick repeats", () => {
+    const text = generateSentences("en", 40, () => 0);
+    const first = text.slice(0, text.search(/[.?!] /) + 1);
+    expect(text.startsWith(`${first} ${first}`)).toBe(false);
   });
 });

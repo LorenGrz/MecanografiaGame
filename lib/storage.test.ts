@@ -1,7 +1,9 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
   applyUrl,
   DEFAULT_SETTINGS,
+  load,
   opensGame,
   parseSettings,
   urlFor,
@@ -83,5 +85,20 @@ describe("storage", () => {
     expect(applyUrl(custom, "?modo=propio")).toEqual(custom);
     expect(opensGame("?modo=propio", custom)).toBe(true);
     expect(opensGame("?modo=propio")).toBe(false);
+  });
+
+  it("should say whether a keyboard was ever saved when loading", () => {
+    localStorage.clear();
+    expect(load().layoutSaved).toBe(false);
+    localStorage.setItem(
+      "mecanografia:v1",
+      JSON.stringify({ settings: { lang: "en" } }),
+    );
+    expect(load().layoutSaved).toBe(false);
+    localStorage.setItem(
+      "mecanografia:v1",
+      JSON.stringify({ settings: { layout: "es" } }),
+    );
+    expect(load().layoutSaved).toBe(true);
   });
 });
