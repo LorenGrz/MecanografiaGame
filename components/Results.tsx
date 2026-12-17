@@ -13,7 +13,8 @@ const Kbd = ({ children }: { children: string }) => (
   </kbd>
 );
 
-const label = "text-[max(12px,calc(var(--u)*0.24))] text-sub";
+const small = "text-[max(12px,calc(var(--u)*0.24))]";
+const label = `${small} text-sub`;
 
 export function Results({ stats, best, onNext, onRepeat }: Props) {
   const record = best !== undefined && stats.wpm > best;
@@ -35,9 +36,7 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
           <span className={`${label} tracking-[0.3em]`}>ppm</span>
         </p>
         {best !== undefined && (
-          <p
-            className={`text-[max(12px,calc(var(--u)*0.24))] ${record ? "text-accent" : "text-sub"}`}
-          >
+          <p className={`${small} ${record ? "text-accent" : "text-sub"}`}>
             {record ? "nuevo récord" : `récord ${best} ppm`}
           </p>
         )}
