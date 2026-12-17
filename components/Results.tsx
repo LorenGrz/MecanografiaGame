@@ -41,7 +41,7 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
         {metrics.map(({ term, value, bad }) => (
           <div
             key={term}
-            className="flex w-[calc(var(--u)*2.4)] flex-col items-center gap-0.5"
+            className="flex w-[max(5.5rem,calc(var(--u)*2.4))] flex-col items-center gap-0.5"
           >
             <dt className={label}>{term}</dt>
             <dd
@@ -53,7 +53,9 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
         ))}
       </dl>
 
-      <div className={`flex items-center gap-6 ${label}`}>
+      <div
+        className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-2 ${label}`}
+      >
         {best !== undefined && (
           <p className={record ? "text-accent" : undefined}>
             {record ? "nuevo récord" : `récord ${best} ppm`}
