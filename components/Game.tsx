@@ -206,18 +206,16 @@ export function Game({ onHome, askText = false }: Props) {
             )}
           </section>
 
-          {/* The results take the whole stage, and phones type on their own keyboard. */}
-          {!game.result && (
-            <div className="hidden flex-col items-center gap-[calc(var(--u)*0.35)] sm:flex">
-              <Keyboard
-                next={game.nextKeys}
-                down={game.down}
-                wrong={game.wrong}
-                layout={game.settings.layout}
-              />
-              <Hands active={game.fingers} />
-            </div>
-          )}
+          {/* Phones type on their own keyboard, so the drawing would only take room. */}
+          <div className="hidden flex-col items-center gap-[calc(var(--u)*0.35)] sm:flex">
+            <Keyboard
+              next={game.nextKeys}
+              down={game.down}
+              wrong={game.wrong}
+              layout={game.settings.layout}
+            />
+            <Hands active={game.fingers} />
+          </div>
         </div>
       </div>
 

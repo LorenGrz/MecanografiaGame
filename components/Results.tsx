@@ -13,8 +13,7 @@ const Kbd = ({ children }: { children: string }) => (
   </kbd>
 );
 
-const small = "text-[max(12px,calc(var(--u)*0.24))]";
-const label = `${small} text-sub`;
+const label = "text-[max(12px,calc(var(--u)*0.24))] text-sub";
 
 export function Results({ stats, best, onNext, onRepeat }: Props) {
   const record = best !== undefined && stats.wpm > best;
@@ -26,31 +25,27 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
   return (
     <section
       aria-live="polite"
-      className="enter flex flex-col items-center gap-[calc(var(--u)*0.6)]"
+      className="enter flex flex-col items-center gap-[calc(var(--u)*0.25)]"
     >
-      <div className="flex flex-col items-center gap-[calc(var(--u)*0.12)]">
-        <p className="flex flex-col items-center">
-          <span className="text-[calc(var(--u)*2.6)] leading-none font-bold text-accent tabular-nums">
-            {stats.wpm}
-          </span>
-          <span className={`${label} tracking-[0.3em]`}>ppm</span>
-        </p>
-        {best !== undefined && (
-          <p className={`${small} ${record ? "text-accent" : "text-sub"}`}>
-            {record ? "nuevo récord" : `récord ${best} ppm`}
-          </p>
-        )}
-      </div>
+      {/* "ppm" hangs off the number, so the number itself stays centered. */}
+      <p className="relative text-[calc(var(--u)*1.4)] leading-none font-bold text-accent tabular-nums">
+        {stats.wpm}
+        <span
+          className={`absolute bottom-[0.08em] left-full ml-[calc(var(--u)*0.15)] font-normal tracking-[0.2em] ${label}`}
+        >
+          ppm
+        </span>
+      </p>
 
       <dl className="flex divide-x divide-key">
         {metrics.map(({ term, value, bad }) => (
           <div
             key={term}
-            className="flex w-[calc(var(--u)*2.6)] flex-col items-center gap-1"
+            className="flex w-[calc(var(--u)*2.4)] flex-col items-center gap-0.5"
           >
             <dt className={label}>{term}</dt>
             <dd
-              className={`text-[calc(var(--u)*0.5)] tabular-nums ${bad ? "text-error" : ""}`}
+              className={`text-[calc(var(--u)*0.42)] leading-tight tabular-nums ${bad ? "text-error" : ""}`}
             >
               {value}
             </dd>
@@ -59,6 +54,11 @@ export function Results({ stats, best, onNext, onRepeat }: Props) {
       </dl>
 
       <div className={`flex items-center gap-6 ${label}`}>
+        {best !== undefined && (
+          <p className={record ? "text-accent" : undefined}>
+            {record ? "nuevo récord" : `récord ${best} ppm`}
+          </p>
+        )}
         <button
           type="button"
           onClick={onNext}
