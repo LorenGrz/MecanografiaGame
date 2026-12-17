@@ -22,7 +22,10 @@ https://lorengrz.github.io/MecanografiaGame/
   Spain `´` lights and ñ has its own key; plain US drops accents and ñ. ¿ and ¡ stay only on Latin
   American and Spain. Chrome guesses Latin American or Spain the first time.
 - A wrong key stays red until you delete it. The big on-screen keyboard lights the next key (or ⌫)
-  and the hands show which finger to use. Results: ppm, accuracy, errors, time.
+  and the hands show which finger to use. The results take the screen: ppm big in the middle, with
+  accuracy, errors and time in a row under it.
+- On a phone (under 640 px) there is no keyboard drawing or hands: tapping the text opens the phone's
+  own keyboard.
 - Clicking with the mouse never takes the focus off the text; if it is lost anyway (another window),
   "escribí para seguir" shows over it.
 - A clean link opens a start screen (lecciones / texto / mi texto, showing the lesson to continue); `?e=N` and
@@ -66,5 +69,5 @@ pnpm lint && pnpm typecheck && pnpm build
 
 ## Next steps
 
-- Mobile support (on-screen input).
+- Test typing on real phones (dead keys and autocorrect on mobile keyboards).
 - Per-key error stats to suggest which lesson to repeat.

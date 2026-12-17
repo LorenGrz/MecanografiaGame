@@ -125,7 +125,7 @@ export function TopBar({
       </h1>
 
       <nav
-        className="flex flex-wrap items-center gap-x-6 gap-y-2"
+        className="flex flex-wrap items-center gap-x-6 gap-y-2 max-sm:-ml-1.5"
         aria-label="modos"
       >
         <div className="flex items-center">

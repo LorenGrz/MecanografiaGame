@@ -13,47 +13,52 @@ const Kbd = ({ children }: { children: string }) => (
   </kbd>
 );
 
+const small = "text-[max(12px,calc(var(--u)*0.24))]";
+const label = `${small} text-sub`;
+
 export function Results({ stats, best, onNext, onRepeat }: Props) {
   const record = best !== undefined && stats.wpm > best;
+  const metrics = [
+    { term: "precisión", value: `${stats.accuracy}%`, bad: false },
+    { term: "errores", value: String(stats.errors), bad: stats.errors > 0 },
+    { term: "tiempo", value: `${stats.seconds}s`, bad: false },
+  ];
   return (
     <section
       aria-live="polite"
-      className="enter flex flex-col items-center gap-[calc(var(--u)*0.3)]"
+      className="enter flex flex-col items-center gap-[calc(var(--u)*0.6)]"
     >
-      <div className="flex items-center gap-[calc(var(--u)*0.8)]">
-        <p className="flex items-baseline gap-2">
-          <span className="text-[calc(var(--u)*1.5)] leading-none font-bold text-accent">
+      <div className="flex flex-col items-center gap-[calc(var(--u)*0.12)]">
+        <p className="flex flex-col items-center">
+          <span className="text-[calc(var(--u)*2.6)] leading-none font-bold text-accent tabular-nums">
             {stats.wpm}
           </span>
-          <span className="text-[calc(var(--u)*0.3)] text-sub">ppm</span>
+          <span className={`${label} tracking-[0.3em]`}>ppm</span>
         </p>
-        <dl className="flex gap-[calc(var(--u)*0.6)] text-center">
-          {[
-            { term: "precisión", value: `${stats.accuracy}%`, bad: false },
-            {
-              term: "errores",
-              value: String(stats.errors),
-              bad: stats.errors > 0,
-            },
-            { term: "tiempo", value: `${stats.seconds}s`, bad: false },
-          ].map(({ term, value, bad }) => (
-            <div key={term} className="flex flex-col gap-1">
-              <dt className="text-[max(12px,calc(var(--u)*0.22))] text-sub">
-                {term}
-              </dt>
-              <dd
-                className={`text-[calc(var(--u)*0.38)] ${bad ? "text-error" : ""}`}
-              >
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <div className="flex items-center gap-6 text-[max(12px,calc(var(--u)*0.22))] text-sub">
         {best !== undefined && (
-          <p>{record ? "nuevo récord" : `récord ${best} ppm`}</p>
+          <p className={`${small} ${record ? "text-accent" : "text-sub"}`}>
+            {record ? "nuevo récord" : `récord ${best} ppm`}
+          </p>
         )}
+      </div>
+
+      <dl className="flex divide-x divide-key">
+        {metrics.map(({ term, value, bad }) => (
+          <div
+            key={term}
+            className="flex w-[calc(var(--u)*2.6)] flex-col items-center gap-1"
+          >
+            <dt className={label}>{term}</dt>
+            <dd
+              className={`text-[calc(var(--u)*0.5)] tabular-nums ${bad ? "text-error" : ""}`}
+            >
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className={`flex items-center gap-6 ${label}`}>
         <button
           type="button"
           onClick={onNext}

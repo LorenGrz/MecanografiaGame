@@ -136,7 +136,7 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 
 ## Known issues
 
-- Desktop only: there is no on-screen input for phones.
+- Phones get a layout without the keyboard drawing and type on their own keyboard; not tested on real devices.
 - The keyboard picked in the app (guessed in Chrome only for the Spanish ones) must match the OS layout; with plain US, Spanish text goes without accents and ñ.
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -40,6 +40,13 @@ body {
 .stage {
   --u: clamp(24px, min(calc(100cqw / 17), calc(100cqh / 13.2)), 64px);
 }
+/* Phones show no keyboard or hands, so the unit can be bigger: about 40 characters a line, and the
+   results (about 7u tall) still fit a phone held sideways. */
+@media (width < 40rem) {
+  .stage {
+    --u: clamp(16px, min(calc(100cqw / 11.5), calc(100cqh / 7.5)), 44px);
+  }
+}
 
 /* One entrance: the screen fades and rises in when it appears. */
 .enter {
