@@ -72,6 +72,7 @@ describe("Game", () => {
 
     expect(screen.getByText("ppm")).toBeTruthy();
     expect(screen.getByText("precisión")).toBeTruthy();
+    expect(container.querySelector(".keycap")).toBeNull();
     expect(localStorage.getItem("mecanografia:v1")).toContain('"best":{"0"');
 
     fireEvent.keyDown(field(), { key: "Enter", code: "Enter" });

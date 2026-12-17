@@ -118,7 +118,7 @@ export function Game({ onHome, askText = false }: Props) {
   }
 
   return (
-    <main className="enter mx-auto flex h-dvh w-full max-w-[1200px] flex-col items-center gap-4 px-8 py-6">
+    <main className="enter mx-auto flex h-dvh w-full max-w-[1200px] flex-col items-center gap-4 px-5 py-5 sm:px-8 sm:py-6">
       <TopBar
         settings={game.settings}
         onChange={(patch) => {
@@ -206,15 +206,18 @@ export function Game({ onHome, askText = false }: Props) {
             )}
           </section>
 
-          <div className="flex flex-col items-center gap-[calc(var(--u)*0.35)]">
-            <Keyboard
-              next={game.nextKeys}
-              down={game.down}
-              wrong={game.wrong}
-              layout={game.settings.layout}
-            />
-            <Hands active={game.fingers} />
-          </div>
+          {/* The results take the whole stage, and phones type on their own keyboard. */}
+          {!game.result && (
+            <div className="hidden flex-col items-center gap-[calc(var(--u)*0.35)] sm:flex">
+              <Keyboard
+                next={game.nextKeys}
+                down={game.down}
+                wrong={game.wrong}
+                layout={game.settings.layout}
+              />
+              <Hands active={game.fingers} />
+            </div>
+          )}
         </div>
       </div>
 

@@ -40,6 +40,12 @@ body {
 .stage {
   --u: clamp(24px, min(calc(100cqw / 17), calc(100cqh / 13.2)), 64px);
 }
+/* Phones show no keyboard or hands: only the width limits the text, about 26 characters a line. */
+@media (width < 40rem) {
+  .stage {
+    --u: clamp(28px, calc(100cqw / 11.5), 44px);
+  }
+}
 
 /* One entrance: the screen fades and rises in when it appears. */
 .enter {

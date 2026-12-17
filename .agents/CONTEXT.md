@@ -27,7 +27,7 @@ See the stack conventions section in AGENTS.md for stack-specific rules.
 
 ## Known issues
 
-- Desktop only. The keyboard chosen in the app must match the OS one; plain US has no accents or ñ.
+- Phones: no keyboard drawing, typing on the phone keyboard (untested on real devices). The keyboard chosen in the app must match the OS one; plain US has no accents or ñ.
 
 ## Repo facts
 
